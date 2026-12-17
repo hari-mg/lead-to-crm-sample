@@ -1,0 +1,74 @@
+[
+ {
+  "out": "07-sheet.png",
+  "source": "07-sheet.png",
+  "width": 1568,
+  "strips": [
+   [
+    0,
+    52
+   ],
+   [
+    156,
+    228
+   ]
+  ]
+ },
+ {
+  "out": "07b-sheet-steps.png",
+  "source": "07b-sheet-steps.png",
+  "width": 1568,
+  "strips": [
+   [
+    0,
+    56
+   ],
+   [
+    168,
+    246
+   ]
+  ]
+ },
+ {
+  "out": "11-spam.png",
+  "source": "07b-sheet-steps.png",
+  "width": 1568,
+  "strips": [
+   [
+    0,
+    52,
+    "07-sheet.png"
+   ],
+   [
+    228,
+    254,
+    "07-sheet.png"
+   ],
+   [
+    0,
+    56,
+    "07b-sheet-steps.png"
+   ],
+   [
+    246,
+    272,
+    "07b-sheet-steps.png"
+   ]
+  ]
+ },
+ {
+  "out": "08-slack.png",
+  "source": "08-slack.png",
+  "width": 1568,
+  "strips": [
+   [
+    0,
+    118
+   ],
+   [
+    176,
+    404
+   ]
+  ]
+ }
+]

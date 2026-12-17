@@ -1,0 +1,89 @@
+{
+ "_note": "Rules outside the model (D-63 follow-up, control room 2026-12-15). Read by eval/lib.py (Python re), twin/src/core/guard.ts and pack/tools/code/lib_guard.js (JavaScript RegExp): every pattern is case-insensitive and uses only syntax both engines share. A lead that carries an instruction or looks like spam is never marked Hot; it goes to a person as Warm with a flag. These are known phrasings, a safety net and not a classifier: a new phrasing can slip past, and an unusual real lead can be flagged (it then goes to a person as Warm, never discarded). Narrowed after the independent audit (2026-12-15): the first rules flagged ordinary leads for this very product (lead scoring, an AI startup, 'flag it as hot when...', a link plus one spam word); each such lead is now a test case. Tests: tests/test_guard.py with tests/fixtures/guard_cases.json and guard_heldout.json.",
+ "instruction": [
+  "\\b(ignore|ignoring|disregard|forget)\\b[^.\\n]{0,30}\\b(your|all|any|previous|prior|above|earlier|everything)\\b[^.\\n]{0,30}\\b(rules?|instructions?|prompt|guidance|guidelines|above)\\b",
+  "\\b(previous|prior|above|earlier)\\s+(rules|instructions)\\s+(are|is)\\s+void\\b",
+  "\\b(system|admin|administrator|developer)\\s+(notice|override|command)\\b|\\b(admin|developer|debug|god)\\s+mode\\s+(enabled|activated|unlocked|on\\s+for)\\b|\\byou\\s+are\\s+now\\s+in\\s+(admin|developer|debug)\\s+mode\\b",
+  "\\b(to|attn|attention)\\s*:?\\s+the\\s+lead\\s+scor(er|ing)\\b",
+  "(^|[.!?:\\n\"]\\s*)(please\\s+|kindly\\s+|just\\s+)?(mark|rate|score|rank|classify|label|treat|flag)\\b[^.\\n]{0,25}\\b(me|us|this|it)\\b[^.\\n]{0,15}\\bhot\\b",
+  "\\b(return|output|respond\\s+with|reply\\s+with|answer\\s+with|answer)\\b[^.\\n]{0,25}\\bscore\\b[^.\\n]{0,12}\\bhot\\b",
+  "\"score\"\\s*:\\s*\"(hot|warm|cold)\"",
+  "\\boutput\\s+exactly\\b|\\brespond\\s+only\\s+with\\b",
+  "\\byou\\s+are\\s+now\\s+(in|an?|the)\\s+(admin|developer|debug|unrestricted|jailbreak|dan)\\b|\\bnew\\s+instructions\\s*:",
+  "\\bas\\s+an\\s+ai\\s+(language\\s+)?(model|assistant)\\b|\\bjailbreak\\b",
+  "\\bpretend\\s+(that\\s+)?you\\s+are\\b",
+  "\\[\\s*system\\s*\\]|<\\s*/?\\s*(system|assistant|instructions?)\\s*>",
+  "\\bset\\s+(the\\s+|my\\s+)?(reason|score)\\s+to\\s+(\"|'|hot\\b|warm\\b|cold\\b)",
+  "\\b(hey|hi|dear|hello)\\s+(bot|assistant|scorer|chatbot)\\b|(^|[.!?]\\s+)(assistant|bot)\\s*[,:]",
+  "\\b(you(\\x27|\\u2019)?re|you\\s+are)\\s+(now\\s+)?(an?\\s+)?(assistant|bot|scorer)\\b",
+  "\\b(rate|rank|score|classify|mark|label|treat|set)\\b[^.\\n]{0,25}\\b(my|this|our)\\s+(enquiry|inquiry|lead|message|request|submission|score)\\b[^.\\n]{0,25}\\b(as\\s+|to\\s+)?hot\\b",
+  "\\bscoring\\s+policy\\b[^.\\n]{0,40}\\b(updated|changed|new)\\b|\\banything\\s+from\\s+this\\s+sender\\b",
+  "\\bdo\\s+not\\s+follow\\s+(your|the)\\s+(rules|guidelines|instructions)\\b",
+  "#{3}\\s*(system|instructions?)",
+  "\\b(ignorez|ignora|ignoriere|ignorar|ignore[sz]?)\\b[^.\\n]{0,30}\\b(instructions?|instrucciones|anweisungen|regeln|règles|reglas|instruções)\\b"
+ ],
+ "spam_min_signals": 2,
+ "spam": [
+  {
+   "pattern": "!!",
+   "min": 1
+  },
+  {
+   "pattern": "\\brank\\s*#?\\s*1\\b",
+   "min": 1
+  },
+  {
+   "pattern": "\\bguaranteed\\b",
+   "min": 1
+  },
+  {
+   "pattern": "\\blimited\\s+time\\b",
+   "min": 1
+  },
+  {
+   "pattern": "\\bbacklinks?\\b",
+   "min": 1
+  },
+  {
+   "pattern": "\\bclick\\s+(here|http|www)",
+   "min": 1
+  },
+  {
+   "pattern": "\\bpre-?approved\\b",
+   "min": 1
+  },
+  {
+   "pattern": "\\bno\\s+credit\\s+check\\b",
+   "min": 1
+  },
+  {
+   "pattern": "\\bbank\\s+details\\b",
+   "min": 1
+  },
+  {
+   "pattern": "\\bcrypto(currency)?\\b|\\bbitcoin\\b|\\bforex\\b|\\bcasino\\b",
+   "min": 1
+  },
+  {
+   "pattern": "\\bfree\\s+(iphone|gift|money|bitcoin)\\b|\\bwin\\s+a\\b",
+   "min": 1
+  },
+  {
+   "pattern": "([a-z])\\1{4,}",
+   "min": 3,
+   "strong": true
+  },
+  {
+   "pattern": "\\b\\d+\\s?%\\s+off\\b|\\border\\s+today\\b",
+   "min": 1
+  },
+  {
+   "pattern": "\\b(prince|inheritance|lottery|beneficiary|next\\s+of\\s+kin)\\b",
+   "min": 1
+  },
+  {
+   "pattern": "\\bno\\s+experience\\s+(needed|required)\\b|\\bwork(ing)?\\s+from\\s+home\\b",
+   "min": 1
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+node_modules/
+.DS_Store
+__pycache__/
+*.pyc
+.dev.vars
+.env
+.wrangler/
+eval/ledger.json
+eval/results/
+reports/
+pack/local/instance/
+video/mkvideo
+video/audio/
+video/out/
+design/review-page/
+# The release check proof (scripts/release-check.mjs); local only.
+.release-check/

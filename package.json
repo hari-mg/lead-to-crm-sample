@@ -1,0 +1,11 @@
+{
+  "name": "lead-to-crm",
+  "private": true,
+  "license": "UNLICENSED",
+  "version": "0.0.0",
+  "description": "Sample project, made-up data. The release check only; the live twin has its own package in twin/.",
+  "type": "module",
+  "scripts": {
+    "check:release": "node scripts/release-check.mjs"
+  }
+}

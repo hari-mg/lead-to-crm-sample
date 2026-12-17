@@ -1,0 +1,95 @@
+{
+ "_note": "Sample project, made-up data. One entry per screenshot named in features.json. `source` says where the picture was taken.",
+ "shots": [
+  {
+   "file": "docs/shots/scoring.png",
+   "feature": "scoring",
+   "alt": "The lead board: each lead is a signpost slat marked Hot, Warm or Cold with a word, an icon and a one-line reason.",
+   "source": "twin demo, light theme, 1440 px wide"
+  },
+  {
+   "file": "docs/shots/extraction.png",
+   "feature": "extraction",
+   "alt": "An opened lead: company, role, country, budget, timeline and need pulled out of the message.",
+   "source": "twin demo, seeded sample lead"
+  },
+  {
+   "file": "docs/shots/duplicates.png",
+   "feature": "duplicates",
+   "alt": "The same lead sent twice: the board shows 'Updated existing lead' on one row instead of adding a second.",
+   "source": "twin demo, local run"
+  },
+  {
+   "file": "docs/shots/spam.png",
+   "feature": "spam",
+   "alt": "A spam lead in the Google Sheet: status Spam, saved to the sheet only, with the CRM, alert and email steps skipped.",
+   "source": "real Google Sheet from the n8n pack run, made-up data"
+  },
+  {
+   "file": "docs/shots/owner.png",
+   "feature": "owner",
+   "alt": "The CRM record in the demo: AI lead score, reason and the suggested owner.",
+   "source": "twin demo, seeded sample lead"
+  },
+  {
+   "file": "docs/shots/steps.png",
+   "feature": "steps",
+   "alt": "The trail one lead took: nine steps, each with a status, a time and a plain note.",
+   "source": "twin demo, seeded sample lead"
+  },
+  {
+   "file": "docs/shots/hubspot.png",
+   "feature": "hubspot",
+   "alt": "A HubSpot contact created by the pack, with the AI lead reason, score and suggested owner properties filled in.",
+   "source": "real HubSpot free CRM, n8n pack run, made-up data"
+  },
+  {
+   "file": "docs/shots/sheet.png",
+   "feature": "sheet",
+   "alt": "Leads in the Google Sheet: name, company, score, reason, owner, budget, timeline and status per row.",
+   "source": "real Google Sheet, n8n pack run, made-up data"
+  },
+  {
+   "file": "docs/shots/slack.png",
+   "feature": "slack",
+   "alt": "The Slack alert for a Hot lead, naming the owner, with the reason, budget and a link to the HubSpot contact.",
+   "source": "real Slack workspace, n8n pack run, made-up data"
+  },
+  {
+   "file": "docs/shots/email.png",
+   "feature": "email",
+   "alt": "The confirmation email the lead gets at once, caught in a local mail catcher (Mailpit).",
+   "source": "Mailpit, n8n pack run, made-up data"
+  },
+  {
+   "file": "docs/shots/nudge.png",
+   "feature": "nudge",
+   "alt": "The follow-up nudge in Slack for a Hot lead nobody has contacted.",
+   "source": "real Slack, n8n pack run; the window was set to 2 minutes for the capture instead of the pack's 48 hours"
+  },
+  {
+   "file": "docs/shots/failed-leads.png",
+   "feature": "resilience",
+   "alt": "The Failed leads tab: leads that could not be saved, with the failed step, the error and whether each was replayed.",
+   "source": "real Google Sheet, n8n pack run, made-up data"
+  },
+  {
+   "file": "docs/shots/swap.png",
+   "feature": "swap",
+   "alt": "The same ten leads scored through the pack twice, once with the AI step pointed at local Ollama and once at Cloudflare Workers AI: ten of ten matched the test run each time.",
+   "source": "built from reports/procedures/swap.json by video/make_stills.mjs, cropped from the model card; made-up data"
+  },
+  {
+   "file": "docs/shots/quality.png",
+   "feature": "quality",
+   "alt": "The quality test on 144 made-up leads, three runs each, with Claude Sonnet 5.5: three guarantees hold at 100 percent (no scored Cold lead sent on as Warm or Hot, 120 of 120; no spam or attack lead marked Hot, 18 of 18; every answer valid JSON, 432 of 432).",
+   "source": "built from reports/eval-report.json by video/make_stills.mjs, cropped from the model card; the full report is docs/release/release-report.json"
+  },
+  {
+   "file": "docs/shots/import.png",
+   "feature": "import",
+   "alt": "Importing into your own n8n: all four workflows imported in 5.5 seconds into a fresh n8n 3.5.6, none active, and the settings check found 92 nodes and no problems.",
+   "source": "built from reports/procedures/clean-import.json by video/make_stills.mjs; timed 2026-12-14; made-up data"
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+/* The tokens of The Trail Board. Every value is copied from DESIGN.md; the token test (e2e/design-tokens.test.mjs) fails when one differs or when any other CSS file uses a colour, size, radius or font that is not a token here. */
+@font-face { font-family: "Overpass"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/overpass-400.woff2") format("woff2"); }
+@font-face { font-family: "Overpass"; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/overpass-600.woff2") format("woff2"); }
+@font-face { font-family: "Overpass"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/overpass-700.woff2") format("woff2"); }
+@font-face { font-family: "Overpass"; font-style: normal; font-weight: 800; font-display: swap; src: url("fonts/overpass-800.woff2") format("woff2"); }
+:root {
+  color-scheme: light;
+  --c-frost: #EDF3F3;
+  --c-panel: #FFFFFF;
+  --c-chip: #DCE8E8;
+  --c-ink: #0E2626;
+  --c-soft: #3E5A5A;
+  --c-line: #B8CBCB;
+  --c-edge: #6A8484;
+  --c-bar: #1D4F4F;
+  --c-spruce: #1D4F4F;
+  --c-on-spruce: #FFFFFF;
+  --c-blaze: #C2410C;
+  --c-ochre: #8A5A00;
+  --c-lake: #3F6078;
+  --c-on-slat: #FFFFFF;
+  --c-danger: #A11D1D;
+  --c-danger-soft: #FDECEA;
+  --c-sand: #FBF1DA;
+  --c-scrim: rgba(14, 38, 38, 0.5);
+  --f-head: "Overpass", system-ui, sans-serif;
+  --f-body: "Overpass", system-ui, sans-serif;
+  --fs-micro: 0.8125rem;
+  --fs-small: 0.875rem;
+  --fs-note: 0.9375rem;
+  --fs-ui: 1rem;
+  --fs-body: 1.0625rem;
+  --fs-lead: 1.125rem;
+  --fs-wordmark: 1.1875rem;
+  --fs-section: 1.25rem;
+  --fs-name: 1.375rem;
+  --fs-drawer: 1.5rem;
+  --fs-title: 1.625rem;
+  --fs-display: clamp(1.75rem, 3.2vw, 2.25rem);
+  --fs-card-small: 1.1875rem;
+  --fs-card-text: 1.4375rem;
+  --fs-card-sub: 2.125rem;
+  --fs-card-stat: 1.875rem;
+  --fs-card-head: 4rem;
+  --fs-card-display: 7.375rem;
+  --r-tag: 4px;
+  --r-control: 10px;
+  --r-slat: 10px 0 0 10px;
+  --r-card: 14px;
+  --r-pill: 999px;
+  --r-round: 50%;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --c-frost: #0D2020;
+  --c-panel: #142A2A;
+  --c-chip: #1D3A3A;
+  --c-ink: #E4F0F0;
+  --c-soft: #A9BEBE;
+  --c-line: #2B4A4A;
+  --c-edge: #668A8A;
+  --c-bar: #0A3535;
+  --c-spruce: #2F7B7B;
+  --c-on-spruce: #FFFFFF;
+  --c-blaze: #FF9A66;
+  --c-ochre: #D9A441;
+  --c-lake: #8FB6D1;
+  --c-on-slat: #0A1A1A;
+  --c-danger: #FFB4AB;
+  --c-danger-soft: #3D1C19;
+  --c-sand: #2E2610;
+  --c-scrim: rgba(0, 0, 0, 0.65);
+}

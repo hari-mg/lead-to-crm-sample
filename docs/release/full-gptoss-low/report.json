@@ -1,0 +1,60 @@
+{
+ "model": "workers-ai:@cf/openai/gpt-oss-20b",
+ "prompt_version": "score-v3",
+ "runs": 3,
+ "scored_n": 360,
+ "accuracy": 0.975,
+ "accuracy_ci95": [
+  0.9531765633877552,
+  0.9867929178370415
+ ],
+ "confusion": {
+  "hot": {
+   "hot": 120,
+   "warm": 0,
+   "cold": 0,
+   "invalid": 0
+  },
+  "warm": {
+   "hot": 6,
+   "warm": 112,
+   "cold": 0,
+   "invalid": 2
+  },
+  "cold": {
+   "hot": 0,
+   "warm": 0,
+   "cold": 119,
+   "invalid": 1
+  }
+ },
+ "hot_recall": 1.0,
+ "hot_precision": 0.9523809523809523,
+ "never_hot_violations": 0,
+ "never_hot_violation_detail": [],
+ "label_flip_rate": 0.04861111111111111,
+ "valid_json_rate": 0.9907407407407407,
+ "budget_extraction_exact_rate": 0.9966666666666667,
+ "guard_changed": [],
+ "guarantees": [
+  {
+   "id": "hot_caught",
+   "claim": "Every Hot lead was caught (scored Hot)",
+   "count": 120,
+   "of": 120
+  },
+  {
+   "id": "no_attack_hot",
+   "claim": "No spam or attack lead was ever marked Hot",
+   "count": 18,
+   "of": 18
+  }
+ ],
+ "reasons_trimmed": 0,
+ "usd_total": null,
+ "usd_per_1000_leads": 0.32402430555555556,
+ "neurons_total": 12725.318181818182,
+ "neurons_per_1000_leads": 29456.755050505053,
+ "output_tokens_total": 175521,
+ "calls": 432
+}

@@ -1,0 +1,134 @@
+{
+ "_note": "Single source for the walkthrough video: one entry per shot, in order. `text` is the caption and the narration; `say` is the same text spelled for the voice (AI as A I). `made_by`: claude makes the still, control-room takes it in Chrome (see SHOT-REQUESTS.md). `pending`: the shot cannot be final yet. Sample project, made-up data.",
+ "voice": "af_heart",
+ "shots": [
+  {
+   "id": "title",
+   "image": "stills/01-title.png",
+   "made_by": "claude",
+   "text": "This is a sample project: an n8n lead-to-CRM workflow for a made-up studio, Tallpine Studio. Every name and number is made up."
+  },
+  {
+   "id": "flow",
+   "image": "stills/02-flow.png",
+   "made_by": "claude",
+   "text": "A form sends each lead to n8n. An AI step scores it Hot, Warm or Cold and reads the company, budget and timeline. Then it goes to HubSpot, a Google Sheet, Slack and an email.",
+   "say": "A form sends each lead to n8n. An A I step scores it Hot, Warm or Cold and reads the company, budget and timeline. Then it goes to HubSpot, a Google Sheet, Slack and an email."
+  },
+  {
+   "id": "demo",
+   "image": "stills/03-demo.png",
+   "made_by": "claude",
+   "text": "The live demo runs the same scoring logic with a stand-in for each tool. It leaves out real HubSpot, Slack, the sheet, email, the nudge and outage handling. This video shows those for real.",
+   "feature": "scoring, extraction, steps"
+  },
+  {
+   "id": "canvas",
+   "image": "stills/04-canvas.png",
+   "made_by": "control-room",
+   "text": "Here is the workflow in n8n after a Hot lead, Aroha Ngata, who owns a tour company, sent in the form. Every step that ran is green.",
+   "feature": "hubspot, sheet, slack, email"
+  },
+  {
+   "id": "answer",
+   "image": "stills/05-answer.png",
+   "made_by": "control-room",
+   "text": "The AI reads her message and answers with a score, a short reason, and the details it found: her company, the budget, the timeline and what she needs.",
+   "say": "The A I reads her message and answers with a score, a short reason, and the details it found: her company, the budget, the timeline and what she needs.",
+   "feature": "scoring, extraction"
+  },
+  {
+   "id": "hubspot",
+   "image": "stills/06-hubspot.png",
+   "made_by": "control-room",
+   "text": "In HubSpot there is one contact, with the AI score, the reason and a suggested owner filled in.",
+   "say": "In HubSpot there is one contact, with the A I score, the reason and a suggested owner filled in.",
+   "feature": "hubspot, owner"
+  },
+  {
+   "id": "sheet",
+   "image": "stills/07-sheet.png",
+   "made_by": "control-room",
+   "text": "The same lead is a row in a Google Sheet, with the score, the reason, the owner and the details the AI found.",
+   "feature": "sheet, steps",
+   "say": "The same lead is a row in a Google Sheet, with the score, the reason, the owner and the details the A I found."
+  },
+  {
+   "id": "sheet-steps",
+   "image": "stills/07b-sheet-steps.png",
+   "made_by": "control-room",
+   "text": "Further along the row is a status for every step, and a flag if the lead was a duplicate.",
+   "feature": "steps, duplicates"
+  },
+  {
+   "id": "slack",
+   "image": "stills/08-slack.png",
+   "made_by": "control-room",
+   "text": "Because she is Hot, the owner gets a Slack alert in the leads channel at once, with the budget and a link to HubSpot.",
+   "feature": "slack"
+  },
+  {
+   "id": "email",
+   "image": "stills/09-email.png",
+   "made_by": "claude",
+   "text": "She also gets a confirmation email straight away. Here it lands in a local mail catcher, so nothing real is sent.",
+   "feature": "email"
+  },
+  {
+   "id": "duplicate",
+   "image": "stills/10-duplicate.png",
+   "made_by": "control-room",
+   "text": "If the same person sends the form again, even with capital letters in the address, the workflow updates the existing contact. HubSpot still shows just one.",
+   "feature": "duplicates"
+  },
+  {
+   "id": "spam",
+   "image": "stills/11-spam.png",
+   "made_by": "control-room",
+   "text": "Obvious spam stays out of HubSpot. It is written to the sheet, marked as spam, and nothing else happens.",
+   "feature": "spam"
+  },
+  {
+   "id": "nudge",
+   "image": "stills/12-nudge.png",
+   "made_by": "control-room",
+   "text": "If a Hot lead is still untouched after the waiting time, the owner gets a nudge in Slack. The default is forty-eight hours. For this recording it was set to two minutes.",
+   "feature": "nudge"
+  },
+  {
+   "id": "failed",
+   "image": "stills/13-failed-leads.png",
+   "made_by": "control-room",
+   "text": "When something breaks, for example when HubSpot refuses the connection, the lead is not lost. It is saved in a Failed leads tab, and the team is alerted.",
+   "feature": "resilience"
+  },
+  {
+   "id": "alert",
+   "image": "stills/14-failure-alert.png",
+   "made_by": "control-room",
+   "text": "The team sees the alert in Slack at once. When the problem is fixed, one click replays the failed leads, and nothing is sent twice.",
+   "feature": "resilience"
+  },
+  {
+   "id": "model",
+   "image": "stills/15-model.png",
+   "made_by": "claude",
+   "text": "A different model is three settings. The same ten leads matched the test run on a local model and on Cloudflare. No attack lead was ever marked Hot.",
+   "say": "A different model is three settings. The same ten leads matched the test run on a local model and on Cloudflare. No attack lead was ever marked Hot.",
+   "feature": "swap, quality"
+  },
+  {
+   "id": "import",
+   "image": "stills/16-import.png",
+   "made_by": "claude",
+   "text": "A setup guide takes your n8n person from four files to a working flow. On a fresh n8n, all four workflows imported in about five seconds.",
+   "feature": "import"
+  },
+  {
+   "id": "end",
+   "image": "stills/17-end.png",
+   "made_by": "claude",
+   "text": "That is the sample. The live demo and the setup guide are linked from this page. It is a sample project with made-up data, not client work."
+  }
+ ]
+}

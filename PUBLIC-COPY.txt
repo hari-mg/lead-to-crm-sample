@@ -1,0 +1,3 @@
+This is the public copy of the sample: the code only, built from a private working repository.
+Left out: BRIEF.md, CLAUDE.md, HANDOFF-history.md, HANDOFF.md, INTERVIEW.md, SPEC.md, scripts/make_public_copy.py, tests/test_public_copy.py, design/, research/, .claude/, .github/.
+Tests that check those files skip when this file is present.

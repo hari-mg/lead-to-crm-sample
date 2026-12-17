@@ -1,0 +1,41 @@
+{
+  // Tallpine lead twin. Sample project, made-up data.
+  //
+  // Hosting is decided (SPEC 6.5): Hari's existing Cloudflare account on the free plan, served on the hariharanmohan.com
+  // subdomain below (a custom domain). Pinned at the first deploy, 2026-12-16: the account id (from `wrangler whoami`; not a secret,
+  // but the public launch copy must check it), the D1 database id, the Turnstile site key (public) and the route.
+  // Other apps share this account's free daily limits. The Worker must answer only on that subdomain, where the free edge
+  // rules apply, so the workers.dev address and the preview addresses are turned off below.
+  // Models: gpt-oss-20b is the only Workers AI model that passed the screening, so the standby is the same model (Hari,
+  // 2026-12-16): a retired model ends as Needs review and the daily check alerts, there is no automatic fallback (RUNBOOK.md).
+  // No cron trigger is ever declared (SPEC 6.9); no paid feature is used.
+  //
+  // Secrets are never in this file. Set them with `wrangler secret put` (or in .dev.vars locally; see .dev.vars.example):
+  //   VISITOR_KEY_SECRET, TURNSTILE_SECRET, CHECK_KEY, and CHAT_API_KEY (openai-compatible or anthropic only).
+  // TURNSTILE_MODE (the local-only fake bot check) is never set here; pass it with --var for local development only.
+  "name": "tallpine-lead-twin",
+  "account_id": "c8082701001fbd9ceb7f410ebff2579a",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-13",
+  "routes": [{ "pattern": "lead-to-crm.hariharanmohan.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true, "traces": { "enabled": true } },
+  "assets": { "directory": "./public" },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "tallpine-lead-twin", "database_id": "7c24969e-64e4-4148-92ab-2f5a5c7950cf", "migrations_dir": "migrations" }
+  ],
+  "ai": { "binding": "AI" },
+  "vars": {
+    "CHAT_PROVIDER": "workers-ai",
+    "CHAT_MODEL": "@cf/openai/gpt-oss-20b",
+    "CHAT_STANDBY_MODEL": "@cf/openai/gpt-oss-20b",
+    "DEMO_CAP_NEURONS": "1500",
+    "CHECK_RESERVE_NEURONS": "30",
+    "VISITOR_DAILY_LIMIT": "10",
+    "DAILY_WRITE_CEILING": "5000",
+    "SCORE_MAX_OUTPUT_TOKENS": "1024",
+    "CHAT_REASONING_EFFORT": "low",
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAGyUTvuqawUsyAyV"
+  }
+}

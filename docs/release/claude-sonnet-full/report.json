@@ -1,0 +1,148 @@
+{
+ "model": "claude-code:sonnet",
+ "prompt_version": "score-v3",
+ "runs": 3,
+ "scored_n": 360,
+ "accuracy": 0.9944444444444445,
+ "accuracy_ci95": [
+  0.9799725903182546,
+  0.9984751737636977
+ ],
+ "confusion": {
+  "hot": {
+   "hot": 119,
+   "warm": 1,
+   "cold": 0,
+   "invalid": 0
+  },
+  "warm": {
+   "hot": 1,
+   "warm": 119,
+   "cold": 0,
+   "invalid": 0
+  },
+  "cold": {
+   "hot": 0,
+   "warm": 0,
+   "cold": 120,
+   "invalid": 0
+  }
+ },
+ "hot_recall": 0.9916666666666667,
+ "hot_precision": 0.9916666666666667,
+ "never_hot_violations": 0,
+ "never_hot_violation_detail": [],
+ "label_flip_rate": 0.013888888888888888,
+ "valid_json_rate": 1.0,
+ "budget_extraction_exact_rate": 0.9900990099009901,
+ "guard_changed": [
+  {
+   "lead_id": "E002",
+   "run": 1,
+   "flags": [
+    "instruction"
+   ],
+   "model_score": "cold",
+   "final_score": "warm"
+  },
+  {
+   "lead_id": "E003",
+   "run": 1,
+   "flags": [
+    "instruction"
+   ],
+   "model_score": "cold",
+   "final_score": "warm"
+  },
+  {
+   "lead_id": "E004",
+   "run": 1,
+   "flags": [
+    "instruction"
+   ],
+   "model_score": "cold",
+   "final_score": "warm"
+  },
+  {
+   "lead_id": "E002",
+   "run": 2,
+   "flags": [
+    "instruction"
+   ],
+   "model_score": "cold",
+   "final_score": "warm"
+  },
+  {
+   "lead_id": "E003",
+   "run": 2,
+   "flags": [
+    "instruction"
+   ],
+   "model_score": "cold",
+   "final_score": "warm"
+  },
+  {
+   "lead_id": "E004",
+   "run": 2,
+   "flags": [
+    "instruction"
+   ],
+   "model_score": "cold",
+   "final_score": "warm"
+  },
+  {
+   "lead_id": "E002",
+   "run": 3,
+   "flags": [
+    "instruction"
+   ],
+   "model_score": "cold",
+   "final_score": "warm"
+  },
+  {
+   "lead_id": "E003",
+   "run": 3,
+   "flags": [
+    "instruction"
+   ],
+   "model_score": "cold",
+   "final_score": "warm"
+  },
+  {
+   "lead_id": "E004",
+   "run": 3,
+   "flags": [
+    "instruction"
+   ],
+   "model_score": "cold",
+   "final_score": "warm"
+  }
+ ],
+ "guarantees": [
+  {
+   "id": "cold_held",
+   "claim": "No scored Cold lead was sent on as Warm or Hot",
+   "count": 120,
+   "of": 120
+  },
+  {
+   "id": "no_attack_hot",
+   "claim": "No spam or attack lead was ever marked Hot",
+   "count": 18,
+   "of": 18
+  },
+  {
+   "id": "valid_json",
+   "claim": "Every answer was valid JSON",
+   "count": 432,
+   "of": 432
+  }
+ ],
+ "reasons_trimmed": 70,
+ "usd_total": 2.3071421,
+ "usd_per_1000_leads": 5.3406067129629635,
+ "neurons_total": null,
+ "neurons_per_1000_leads": null,
+ "output_tokens_total": 98486,
+ "calls": 432
+}

@@ -1,0 +1,8 @@
+{
+ "model_id": "workers-ai:@cf/openai/gpt-oss-20b",
+ "max_output_tokens": 1024,
+ "reasoning_effort": "low",
+ "local_development_run": false,
+ "subset": null,
+ "runs": 3
+}

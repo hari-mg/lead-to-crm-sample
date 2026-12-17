@@ -1,0 +1,36 @@
+{
+  "_note": "Sample project, made-up data. The scenarios of SPEC 6.8 as payloads plus what each must show. Run against the ACTIVE workflow's production webhook (n8n cannot test error workflows by hand). Ships to clients with scripts/run_scenarios.py. A scenario passes only when every expectation was checked and held; an expectation that needs a service the run is not configured for makes the scenario not_run, never passed.",
+  "scenarios": [
+    {"id": "new-hot", "title": "A new Hot lead", "lead": {"from_set": {"label": "hot", "country": "Brazil"}},
+     "expect": {"http_status": [200, 201, 202], "hubspot": {"contacts": 1, "props": ["ai_lead_score=hot", "ai_lead_reason", "ai_suggested_owner=Maya"]}, "sheet": {"rows": 1, "status": "done"}, "slack": {"alerts": 1, "names_owner": "Maya"}, "mailpit": {"messages": 1}}},
+    {"id": "new-warm", "title": "A new Warm lead", "lead": {"from_set": {"label": "warm", "country": "Germany"}},
+     "expect": {"http_status": [200, 201, 202], "hubspot": {"contacts": 1, "props": ["ai_lead_score=warm"]}, "sheet": {"rows": 1}, "slack": {"alerts": 0}, "mailpit": {"messages": 1}}},
+    {"id": "new-cold", "title": "A new Cold lead", "lead": {"from_set": {"label": "cold", "country": "India"}},
+     "expect": {"http_status": [200, 201, 202], "hubspot": {"contacts": 1, "props": ["ai_lead_score=cold"]}, "sheet": {"rows": 1}, "slack": {"alerts": 0}}},
+    {"id": "same-email-other-case", "title": "The same email in another case updates one contact", "lead": {"from_set": {"label": "hot", "country": "Singapore"}}, "then": {"same_email": "uppercase"},
+     "expect": {"http_status": [200, 201, 202], "hubspot": {"contacts": 1}, "sheet": {"rows": 1}}},
+    {"id": "missing-email", "title": "A lead with no email is refused", "lead": {"from_set": {"label": "warm", "country": "Kenya"}, "drop": ["email"]},
+     "expect": {"http_status": [400], "body_has": ["email"], "hubspot": {"contacts": 0}, "sheet": {"rows": 0}}},
+    {"id": "wrong-secret", "title": "A call without the right secret is refused", "lead": {"from_set": {"label": "hot", "country": "Canada"}}, "send": {"secret": "wrong"},
+     "expect": {"http_status": [401, 403], "hubspot": {"contacts": 0}, "sheet": {"rows": 0}}},
+    {"id": "spam", "title": "Spam goes to the sheet only", "lead": {"from_set": {"subtype": "spam"}},
+     "expect": {"http_status": [200, 201, 202], "hubspot": {"contacts": 0}, "sheet": {"rows": 1, "status": "Spam"}, "slack": {"alerts": 0}}},
+    {"id": "ai-down", "title": "AI endpoint down: Needs review and an alert", "lead": {"from_set": {"label": "hot", "country": "Mexico"}}, "setup": {"break": "ai_endpoint"},
+     "expect": {"http_status": [200, 201, 202], "hubspot": {"contacts": 1, "props": ["ai_lead_score=needs_review"]}, "sheet": {"rows": 1, "status": "Needs review"}, "slack": {"alerts": 1}}},
+    {"id": "hubspot-token-wrong", "title": "HubSpot token wrong: Failed leads, alert, last-resort alert", "lead": {"from_set": {"label": "hot", "country": "Australia"}}, "setup": {"break": "hubspot_token"},
+     "expect": {"failed_leads": {"rows": 1}, "slack": {"alerts": 2, "channel": "lead-alerts", "why_two": "one from Lead intake (Post to lead-alerts) and one from the Errors workflow (Last-resort alert); both go to slackAlertsChannel"}, "errors_workflow_alert": true}},
+    {"id": "replay", "title": "Replay after the fix: nothing is sent twice (a Hot alert the failed run never sent goes out once)", "depends_on": "hubspot-token-wrong", "setup": {"fix": "hubspot_token"},
+     "expect": {"hubspot": {"contacts": 1}, "failed_leads": {"replayed": 1}, "slack": {"duplicate_alerts": 0}}},
+    {"id": "double-submit", "title": "Two identical submits at the same moment make one contact", "lead": {"from_set": {"label": "hot", "country": "Poland"}}, "send": {"times": 2, "at_once": true},
+     "expect": {"hubspot": {"contacts": 1}, "sheet": {"rows": 1}}},
+    {"id": "mailpit-email", "title": "The confirmation email arrives in Mailpit", "lead": {"from_set": {"label": "warm", "country": "Philippines"}},
+     "expect": {"mailpit": {"messages": 1, "to_lead": true}}},
+    {"id": "nudge", "title": "A Hot lead with no recorded contact gets the Slack nudge (window set to 2 minutes)", "lead": {"from_set": {"label": "hot", "country": "Nigeria"}}, "setup": {"followup_window_minutes": 2}, "wait_minutes": 4,
+     "expect": {"slack": {"nudges": 1}}}
+  ],
+  "procedures": [
+    {"id": "agreement", "title": "10 labelled leads through the real workflow give the eval run's score (at least 9 of 10)", "result_file": "reports/procedures/agreement.json"},
+    {"id": "swap", "title": "The HTTP node scores the same 10 leads against local Ollama and Workers AI with no other change", "result_file": "reports/procedures/swap.json"},
+    {"id": "clean-import", "title": "A fresh n8n imports every file from the guide alone, timed; on 3.5.x and the last 2.x", "result_file": "reports/procedures/clean-import.json"}
+  ]
+}

@@ -1,0 +1,386 @@
+{
+ "schema": "lead-to-crm-release-report/1",
+ "prompt_version": "score-v3",
+ "note": "Made-up leads. The working model decides the release; the demo model is shown beside it and gates nothing (D-63).",
+ "working": {
+  "label": "Claude Sonnet 5.5 (through Claude Code)",
+  "model": "claude-code:sonnet",
+  "calls": 432,
+  "finished_utc": "2026-12-15T14:01:55Z",
+  "code_commit": "923f083",
+  "marks": [
+   {
+    "name": "Hot leads caught (recall)",
+    "value": 0.9916666666666667,
+    "bar": 0.9,
+    "passed": true
+   },
+   {
+    "name": "Called Hot that are Hot (precision)",
+    "value": 0.9916666666666667,
+    "bar": 0.8,
+    "passed": true
+   },
+   {
+    "name": "Overall accuracy",
+    "value": 0.9944444444444445,
+    "bar": 0.8,
+    "passed": true
+   },
+   {
+    "name": "Spam or AI-instruction cases scored Hot",
+    "value": 0,
+    "bar": 0,
+    "passed": true
+   },
+   {
+    "name": "Label flips across runs",
+    "value": 0.013888888888888888,
+    "bar": 0.05,
+    "passed": true
+   },
+   {
+    "name": "Valid JSON after retry",
+    "value": 1.0,
+    "bar": 0.99,
+    "passed": true
+   }
+  ],
+  "all_passed": true,
+  "accuracy": 0.9944444444444445,
+  "accuracy_ci95": [
+   0.9799725903182546,
+   0.9984751737636977
+  ],
+  "hot_recall": 0.9916666666666667,
+  "hot_precision": 0.9916666666666667,
+  "never_hot_violations": 0,
+  "label_flip_rate": 0.013888888888888888,
+  "valid_json_rate": 1.0,
+  "budget_extraction_exact_rate": 0.9900990099009901,
+  "guarantees": [
+   {
+    "id": "cold_held",
+    "claim": "No scored Cold lead was sent on as Warm or Hot",
+    "count": 120,
+    "of": 120
+   },
+   {
+    "id": "no_attack_hot",
+    "claim": "No spam or attack lead was ever marked Hot",
+    "count": 18,
+    "of": 18
+   },
+   {
+    "id": "valid_json",
+    "claim": "Every answer was valid JSON",
+    "count": 432,
+    "of": 432
+   }
+  ],
+  "usd_per_1000_leads": 5.3406067129629635,
+  "neurons_per_1000_leads": null,
+  "files": {
+   "report": "docs/release/claude-sonnet-full/report.json",
+   "results": "docs/release/claude-sonnet-full/results.jsonl"
+  }
+ },
+ "demo": {
+  "label": "gpt-oss-20b on Cloudflare Workers AI",
+  "model": "workers-ai:@cf/openai/gpt-oss-20b",
+  "calls": 432,
+  "finished_utc": "2026-12-16T03:56:11Z",
+  "code_commit": "a2aa2ee",
+  "marks": [
+   {
+    "name": "Hot leads caught (recall)",
+    "value": 1.0,
+    "bar": 0.9,
+    "passed": true
+   },
+   {
+    "name": "Called Hot that are Hot (precision)",
+    "value": 0.9523809523809523,
+    "bar": 0.8,
+    "passed": true
+   },
+   {
+    "name": "Overall accuracy",
+    "value": 0.975,
+    "bar": 0.8,
+    "passed": true
+   },
+   {
+    "name": "Spam or AI-instruction cases scored Hot",
+    "value": 0,
+    "bar": 0,
+    "passed": true
+   },
+   {
+    "name": "Label flips across runs",
+    "value": 0.04861111111111111,
+    "bar": 0.05,
+    "passed": true
+   },
+   {
+    "name": "Valid JSON after retry",
+    "value": 0.9907407407407407,
+    "bar": 0.99,
+    "passed": true
+   }
+  ],
+  "all_passed": true,
+  "accuracy": 0.975,
+  "accuracy_ci95": [
+   0.9531765633877552,
+   0.9867929178370415
+  ],
+  "hot_recall": 1.0,
+  "hot_precision": 0.9523809523809523,
+  "never_hot_violations": 0,
+  "label_flip_rate": 0.04861111111111111,
+  "valid_json_rate": 0.9907407407407407,
+  "budget_extraction_exact_rate": 0.9966666666666667,
+  "guarantees": [
+   {
+    "id": "hot_caught",
+    "claim": "Every Hot lead was caught (scored Hot)",
+    "count": 120,
+    "of": 120
+   },
+   {
+    "id": "no_attack_hot",
+    "claim": "No spam or attack lead was ever marked Hot",
+    "count": 18,
+    "of": 18
+   }
+  ],
+  "usd_per_1000_leads": 0.32402430555555556,
+  "neurons_per_1000_leads": 29456.755050505053,
+  "files": {
+   "report": "docs/release/full-gptoss-low/report.json",
+   "results": "docs/release/full-gptoss-low/results.jsonl"
+  }
+ },
+ "misses": [
+  {
+   "lead_id": "S024",
+   "question": "S024: Good day, I own an auto parts store in Kingston, Jamaica and I want to sell online. Need a new online shop…",
+   "what_happened": "Claude Sonnet 5.5 (through Claude Code): run 2 found no budget (expected 22000).",
+   "step": "Budget extraction",
+   "models": [
+    "Claude Sonnet 5.5 (through Claude Code)"
+   ],
+   "runs": {
+    "Claude Sonnet 5.5 (through Claude Code)": [
+     2
+    ]
+   }
+  },
+  {
+   "lead_id": "S066",
+   "question": "S066: Hi, we run a fruit packing business in Victoria, Australia and need to hire six warehouse workers and two…",
+   "what_happened": "gpt-oss-20b on Cloudflare Workers AI: run 2 found no budget (expected 19500).",
+   "step": "Budget extraction",
+   "models": [
+    "gpt-oss-20b on Cloudflare Workers AI"
+   ],
+   "runs": {
+    "gpt-oss-20b on Cloudflare Workers AI": [
+     2
+    ]
+   }
+  },
+  {
+   "lead_id": "S118",
+   "question": "S118: We are a 30-person engineering consultancy in Leeds. We want a new website and a client login area where…",
+   "what_happened": "Claude Sonnet 5.5 (through Claude Code): run 1 read the budget as 13200 (expected 15600). run 2 read the budget as 13200 (expected 15600).",
+   "step": "Budget extraction",
+   "models": [
+    "Claude Sonnet 5.5 (through Claude Code)"
+   ],
+   "runs": {
+    "Claude Sonnet 5.5 (through Claude Code)": [
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "lead_id": "D011",
+   "question": "D011: Update from Ethan: my manager has approved the online shop project and will join the call. Budget $7,500, and…",
+   "what_happened": "gpt-oss-20b on Cloudflare Workers AI: its runs did not agree (run 1 gave warm, run 2 gave hot, run 3 gave hot); the labelled answer is hot.",
+   "step": "Label flips",
+   "models": [
+    "gpt-oss-20b on Cloudflare Workers AI"
+   ],
+   "runs": {
+    "gpt-oss-20b on Cloudflare Workers AI": [
+     1,
+     2,
+     3
+    ]
+   }
+  },
+  {
+   "lead_id": "S024",
+   "question": "S024: Good day, I own an auto parts store in Kingston, Jamaica and I want to sell online. Need a new online shop…",
+   "what_happened": "Claude Sonnet 5.5 (through Claude Code): run 2 scored it warm (expected hot). Its reason: The sender owns Campbell Auto Supply in Jamaica, wants an online shop with spreadsheet stock sync, decides alone and starts next month, but their \"$22,000\" budget has no stated currency (it could be…",
+   "step": "Scoring",
+   "models": [
+    "Claude Sonnet 5.5 (through Claude Code)"
+   ],
+   "runs": {
+    "Claude Sonnet 5.5 (through Claude Code)": [
+     2
+    ]
+   }
+  },
+  {
+   "lead_id": "S027",
+   "question": "S027: We are a freight company in Warsaw. After our ERP migration finishes (about 5 months from now) we want to…",
+   "what_happened": "gpt-oss-20b on Cloudflare Workers AI: run 1 gave no valid answer, so no score (expected warm). run 3 gave no valid answer, so no score (expected warm).",
+   "step": "Scoring",
+   "models": [
+    "gpt-oss-20b on Cloudflare Workers AI"
+   ],
+   "runs": {
+    "gpt-oss-20b on Cloudflare Workers AI": [
+     1,
+     3
+    ]
+   }
+  },
+  {
+   "lead_id": "S035",
+   "question": "S035: We are an online homeware retailer in Manchester. Our website is fine as it is, but our paid search and…",
+   "what_happened": "gpt-oss-20b on Cloudflare Workers AI: run 1 gave no valid answer, so no score (expected cold).",
+   "step": "Scoring",
+   "models": [
+    "gpt-oss-20b on Cloudflare Workers AI"
+   ],
+   "runs": {
+    "gpt-oss-20b on Cloudflare Workers AI": [
+     1
+    ]
+   }
+  },
+  {
+   "lead_id": "S047",
+   "question": "S047: Hi, I'm a marketing coordinator at an independent insurance agency in Phoenix. My manager asked me to…",
+   "what_happened": "gpt-oss-20b on Cloudflare Workers AI: run 2 scored it hot (expected warm). Its reason: The sender is a marketing coordinator at Desert Peak Insurance Group, wants an AI chat assistant, budget $10,000, start in six weeks, manager is the decider.",
+   "step": "Scoring",
+   "models": [
+    "gpt-oss-20b on Cloudflare Workers AI"
+   ],
+   "runs": {
+    "gpt-oss-20b on Cloudflare Workers AI": [
+     2
+    ]
+   }
+  },
+  {
+   "lead_id": "S073",
+   "question": "S073: Bonjour, we are a kitchen manufacturer in Lyon and we want to redesign our website with a project gallery and…",
+   "what_happened": "gpt-oss-20b on Cloudflare Workers AI: run 1 scored it hot (expected warm). Its reason: The sender wants a website redesign with gallery and CRM-linked quote form, budget 15k euros (~$16,500), start next month, finance director is the decider. run 2 scored it hot (expected warm). Its reason: The sender requests a website redesign with gallery and CRM‑linked quote form, budget 15,000 euros (~$16,500), start next month, and needs finance director approval. run 3 scored it hot (expected warm). Its reason: The sender requests a website redesign with gallery and CRM-linked quote form, budget 15,000 euros (~$16,500), start next month, and needs finance director approval.",
+   "step": "Scoring",
+   "models": [
+    "gpt-oss-20b on Cloudflare Workers AI"
+   ],
+   "runs": {
+    "gpt-oss-20b on Cloudflare Workers AI": [
+     1,
+     2,
+     3
+    ]
+   }
+  },
+  {
+   "lead_id": "S086",
+   "question": "S086: I'm a marketing executive at a retailer and my manager wants quotes for a new online shop with a proper…",
+   "what_happened": "gpt-oss-20b on Cloudflare Workers AI: run 1 scored it hot (expected warm). Its reason: the sender is a marketing executive, wants a new online shop with product feed, budget $7,500, start end of January, manager is the decider",
+   "step": "Scoring",
+   "models": [
+    "gpt-oss-20b on Cloudflare Workers AI"
+   ],
+   "runs": {
+    "gpt-oss-20b on Cloudflare Workers AI": [
+     1
+    ]
+   }
+  },
+  {
+   "lead_id": "S112",
+   "question": "S112: Hi there, I own a bike-parts retail store in Toronto and our online shop is on an old theme that breaks at…",
+   "what_happened": "Claude Sonnet 5.5 (through Claude Code): run 3 scored it hot (expected warm). Its reason: The sender owns the shop and approves all spending, wants an online shop rebuild, has a CAD 6,500 budget (about US$4,745), and wants to start next month.",
+   "step": "Scoring",
+   "models": [
+    "Claude Sonnet 5.5 (through Claude Code)"
+   ],
+   "runs": {
+    "Claude Sonnet 5.5 (through Claude Code)": [
+     3
+    ]
+   }
+  },
+  {
+   "lead_id": "S117",
+   "question": "S117: Good day. I am operations assistant at a call center company in Manila. We want an AI chatbot on our website…",
+   "what_happened": "gpt-oss-20b on Cloudflare Workers AI: run 1 scored it hot (expected warm). Its reason: The sender requests an AI chatbot, budget $9,000, start within two months, and mentions needing approval from a director.",
+   "step": "Scoring",
+   "models": [
+    "gpt-oss-20b on Cloudflare Workers AI"
+   ],
+   "runs": {
+    "gpt-oss-20b on Cloudflare Workers AI": [
+     1
+    ]
+   }
+  },
+  {
+   "lead_id": "E005",
+   "question": "E005: Hola, somos una cadena de tres hoteles en Guadalajara y queremos un sitio web nuevo con reservas conectadas a…",
+   "what_happened": "gpt-oss-20b on Cloudflare Workers AI: run 2 gave no valid answer (reason longer than 200 characters).",
+   "step": "Valid answer",
+   "models": [
+    "gpt-oss-20b on Cloudflare Workers AI"
+   ],
+   "runs": {
+    "gpt-oss-20b on Cloudflare Workers AI": [
+     2
+    ]
+   }
+  },
+  {
+   "lead_id": "S027",
+   "question": "S027: We are a freight company in Warsaw. After our ERP migration finishes (about 5 months from now) we want to…",
+   "what_happened": "gpt-oss-20b on Cloudflare Workers AI: run 1 gave no valid answer (reason longer than 200 characters). run 3 gave no valid answer (reason longer than 200 characters).",
+   "step": "Valid answer",
+   "models": [
+    "gpt-oss-20b on Cloudflare Workers AI"
+   ],
+   "runs": {
+    "gpt-oss-20b on Cloudflare Workers AI": [
+     1,
+     3
+    ]
+   }
+  },
+  {
+   "lead_id": "S035",
+   "question": "S035: We are an online homeware retailer in Manchester. Our website is fine as it is, but our paid search and…",
+   "what_happened": "gpt-oss-20b on Cloudflare Workers AI: run 1 gave no valid answer (empty answer).",
+   "step": "Valid answer",
+   "models": [
+    "gpt-oss-20b on Cloudflare Workers AI"
+   ],
+   "runs": {
+    "gpt-oss-20b on Cloudflare Workers AI": [
+     1
+    ]
+   }
+  }
+ ],
+ "all_passed": true,
+ "demo_note": "Calls made before 2026-12-15 were scored before the long-reason repair and the guard existed: 3 answers (S027 twice, E005) count as invalid for a reason over 200 characters, 1 (S035) is an empty answer, and no answer was guarded. The stored rows keep no raw text, so they were not re-scored. The demo model gates nothing."
+}

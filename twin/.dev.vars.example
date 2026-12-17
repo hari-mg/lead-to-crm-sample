@@ -1,0 +1,30 @@
+# Local development settings. Copy to .dev.vars (git-ignored) to use; wrangler reads it on start. Made-up values only: no real key goes in this file.
+#
+# The command that works (run from the twin/ folder; public/ must exist, the page is built separately):
+#   npx wrangler d1 migrations apply tallpine-lead-twin --local
+#   npx wrangler dev --port 8787 --infer-origin-from-routes false --var CHAT_PROVIDER:fake --var CHAT_MODEL:fake:primary --var CHAT_STANDBY_MODEL:fake:standby --var TURNSTILE_MODE:fake --var VISITOR_KEY_SECRET:dev-secret --var VISITOR_DAILY_LIMIT:1000
+# (the first line creates the local database with the tables and the seeded leads; it keeps its data under .wrangler/, delete that folder to start clean.
+#  VISITOR_DAILY_LIMIT:1000 is only so a browser test is not stopped by the 10-leads-a-day limit.)
+#
+# The same settings as a file instead of --var flags:
+CHAT_PROVIDER=fake
+CHAT_MODEL=fake:primary
+CHAT_STANDBY_MODEL=fake:standby
+VISITOR_KEY_SECRET=dev-secret-not-real
+
+# Fake bot check, for local development ONLY: accepts the token "test-pass" and rejects every other token, and only on a localhost address.
+# Never set this in wrangler.jsonc or on a deployed Worker (when the variable is absent the real Turnstile check runs).
+TURNSTILE_MODE=fake
+
+# Simulating failures with the fake provider: put a marker in the message.
+#   [fake:timeout]  [fake:bad-json]  [fake:bad-output]  [fake:quota]  [fake:gone] (primary model only)
+
+# Optional: the daily health check's key (send it as the x-check-key header on GET /api/health), and a lower write ceiling to try the busy page.
+# CHECK_KEY=dev-check-key-not-real
+# DAILY_WRITE_CEILING=200
+
+# Real providers (leave these out locally unless you are trying one). Keys are Worker secrets in production (wrangler secret put).
+# CHAT_PROVIDER=openai-compatible   with CHAT_BASE_URL=http://localhost:11434/v1 (Ollama) and CHAT_MODEL=<model name>
+# CHAT_PROVIDER=anthropic           with CHAT_API_KEY=<key> and CHAT_MODEL=<model name>
+# CHAT_PROVIDER=workers-ai          uses the AI binding; CHAT_MODEL=@cf/...  (the Neurons are real in remote mode)
+# TURNSTILE_SECRET and TURNSTILE_SITE_KEY: the real bot check, from the Turnstile widget settings.

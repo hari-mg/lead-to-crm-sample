@@ -1,0 +1,11 @@
+{
+  "hubspot": "Not in this demo: saving to a real HubSpot. In the n8n pack every lead becomes a HubSpot contact with its score, reason and owner. See it in the case study.",
+  "sheet": "Not in this demo: writing to a real Google Sheet. In the n8n pack each lead also becomes a row, with a status for every step. See it in the case study.",
+  "slack": "Not in this demo: posting to a real Slack. In the n8n pack the alert goes to your #leads channel and names the owner. See it in the case study.",
+  "email": "Not in this demo: sending a real email. In the n8n pack each lead gets a confirmation at once; in the build it goes to a local mail catcher. See it in the case study.",
+  "nudge": "Not in this demo: the 48-hour follow-up. In the n8n pack a Hot lead nobody has touched gets a Slack nudge. See it in the case study.",
+  "resilience": "Not in this demo: outage handling and Replay. In the n8n pack a failed lead is saved, alerted and can be replayed. See it in the case study.",
+  "swap": "Not in this demo: switching the model. In the n8n pack you change three settings. See the test report.",
+  "quality": "Not in this demo: the quality report. It is a document, with every number from a real run. See the test report.",
+  "import": "Not in this demo: importing into your own n8n. The setup guide takes your n8n person through it. See it in the case study."
+}

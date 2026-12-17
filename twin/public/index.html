@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-theme-choice="system">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="A live demo of a lead-to-CRM workflow for a fictional web agency. Sample project, made-up data.">
+  <title>Tallpine Studio (fictional): lead-to-CRM demo</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/tokens.css">
+  <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/panel.css">
+  <script src="/theme-boot.js"></script>
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#form-heading">Skip to the form</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 17.5 10.5H14.8L19.5 17H13v4h-2v-4H4.5l4.7-6.5H6.5z" fill="currentColor"/></svg>
+        <div>
+          <p class="brand-name">Tallpine Studio (fictional)</p>
+          <p class="sample-mark" data-testid="sample-mark">Sample project, made-up data</p>
+        </div>
+      </div>
+      <nav class="site-nav" aria-label="Demo links">
+        <ul>
+          <li><a href="#case-study" data-link="case-study"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Case study</a></li>
+          <li><a href="#code" data-link="code"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Code</a></li>
+          <li><a href="#video" data-link="video"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 5.5 3.5-5.5 3.5z"/></svg>Video</a></li>
+          <li><a href="#how-it-works" id="open-how"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.9M12 17h.01"/></svg>How it works</a></li>
+        </ul>
+      </nav>
+      <button type="button" class="btn btn-ghost theme-toggle" id="theme-toggle" data-testid="theme-toggle">
+        <svg class="i-system" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 21h8M12 16v5"/></svg>
+        <svg class="i-light" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="i-dark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>
+        <span class="sr-only">Theme: </span><span id="theme-label">System</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="intro">
+      <h1>Lead to CRM, as a live demo</h1>
+      <p class="label-line">Same logic as the n8n pack, as a web demo. Real HubSpot, Sheets and Slack are in the walkthrough video.</p>
+      <p class="label-line" id="model-note" data-testid="model-note" hidden></p>
+    </div>
+
+    <section class="hint" data-testid="first-visit-hint" id="first-visit-hint" aria-labelledby="hint-heading">
+      <div class="hint-body">
+        <h2 id="hint-heading">Three steps to try it</h2>
+        <ol>
+          <li><span>Pick a sample lead (Hot, Warm or Cold), or type your own.</span></li>
+          <li><span>Press Send lead.</span></li>
+          <li><span>Find it at the top of the board and open it to see every step.</span></li>
+        </ol>
+      </div>
+      <button type="button" class="btn btn-secondary" id="hint-close">Got it, close</button>
+    </section>
+
+    <div class="layout">
+      <section class="card form-card" aria-labelledby="form-heading">
+        <h2 id="form-heading" tabindex="-1">Send a lead</h2>
+        <p class="privacy">Use made-up details. Everything you enter is deleted daily.</p>
+
+        <form id="lead-form" data-testid="form" novalidate>
+          <fieldset class="samples">
+            <legend>Try a sample lead</legend>
+            <div class="sample-row">
+              <button type="button" class="btn btn-secondary" data-testid="sample-hot" data-sample="hot">Hot</button>
+              <button type="button" class="btn btn-secondary" data-testid="sample-warm" data-sample="warm">Warm</button>
+              <button type="button" class="btn btn-secondary" data-testid="sample-cold" data-sample="cold">Cold</button>
+            </div>
+            <p class="help">Each button fills the form with a made-up lead. Send the same one twice to see a duplicate handled.</p>
+          </fieldset>
+
+          <div class="field">
+            <label for="f-name">Name <span class="req">(required)</span></label>
+            <input id="f-name" name="name" type="text" autocomplete="name" maxlength="100" aria-describedby="e-name">
+            <p class="field-error" id="e-name" data-testid="error-name" hidden></p>
+          </div>
+          <div class="field">
+            <label for="f-email">Work email <span class="req">(required)</span></label>
+            <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" aria-describedby="e-email">
+            <p class="field-error" id="e-email" data-testid="error-email" hidden></p>
+          </div>
+          <div class="field">
+            <label for="f-company">Company <span class="opt">(optional)</span></label>
+            <input id="f-company" name="company" type="text" autocomplete="organization" maxlength="100" aria-describedby="e-company">
+            <p class="field-error" id="e-company" data-testid="error-company" hidden></p>
+          </div>
+          <div class="field">
+            <label for="f-message">Message <span class="req">(required)</span></label>
+            <textarea id="f-message" name="message" rows="6" maxlength="1000" aria-describedby="m-count e-message"></textarea>
+            <p class="help counter" id="m-count">0 of 1,000 characters. Write at least 20.</p>
+            <p class="field-error" id="e-message" data-testid="error-message" hidden></p>
+          </div>
+
+          <div id="turnstile-box" class="turnstile" hidden></div>
+
+          <div class="actions">
+            <button type="submit" class="btn btn-primary" id="submit" data-testid="submit">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12 14-7-5 15-3-6z"/></svg>
+              <span id="submit-label">Send lead</span>
+            </button>
+            <p class="help" id="limit-note"></p>
+          </div>
+
+          <div class="message" id="form-message" data-testid="message"></div>
+        </form>
+      </section>
+
+      <section class="card board" id="board" data-testid="board" aria-labelledby="board-heading" aria-busy="true">
+        <div class="board-head">
+          <h2 id="board-heading">Lead board</h2>
+          <div class="tally" id="board-tally" aria-label="Leads by score" hidden></div>
+          <p class="board-count" id="board-count"></p>
+        </div>
+
+        <div class="budget" data-testid="budget-meter" id="budget-meter">
+          <p class="budget-line">AI budget today: checking</p>
+        </div>
+
+        <div class="banner banner-warn" data-testid="offline-banner" id="offline-banner" role="status" hidden>
+          <p>You are offline. The board is out of date and new leads cannot be sent until you are back online.</p>
+        </div>
+        <div class="banner banner-error" data-testid="error-banner" id="error-banner" role="alert" hidden>
+          <p>We could not load the board. Your connection or the demo may be having a moment.</p>
+          <button type="button" class="btn btn-secondary" id="board-retry">Try again</button>
+        </div>
+
+        <div class="skeleton" data-testid="skeleton" id="skeleton" aria-hidden="true">
+          <div class="sk-row"></div><div class="sk-row"></div><div class="sk-row"></div><div class="sk-row"></div><div class="sk-row"></div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="board-table" aria-label="Leads">
+            <thead>
+              <tr>
+                <th scope="col" class="c-score">Score</th>
+                <th scope="col" class="c-lead">Lead</th>
+                <th scope="col" class="c-reason">Reason</th>
+                <th scope="col" class="c-owner">Owner</th>
+                <th scope="col" class="c-source">Source</th>
+                <th scope="col" class="c-updated">Updated</th>
+              </tr>
+            </thead>
+            <tbody id="board-rows"></tbody>
+          </table>
+        </div>
+        <ul class="cards" id="board-cards" aria-label="Leads"></ul>
+
+        <p class="help board-foot" id="board-foot"></p>
+      </section>
+    </div>
+
+    <section class="card leaves-out" aria-labelledby="out-heading">
+      <h2 id="out-heading">What this demo leaves out</h2>
+      <p class="help">The web demo shows the logic. The n8n pack connects the real tools.</p>
+      <ul class="out-list" id="not-in-demo"></ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Tallpine Studio (fictional) is a made-up agency. This is a sample project with made-up data, not client work.</p>
+    <p id="zone-note"></p>
+  </footer>
+
+  <div class="toast-region" aria-live="polite" aria-atomic="true" id="toast-region"></div>
+
+  <dialog class="drawer" id="lead-panel" data-testid="lead-panel" aria-label="Lead details"></dialog>
+
+  <dialog class="drawer" id="how-panel" data-testid="how-it-works" aria-labelledby="how-title">
+    <div class="drawer-head">
+      <h2 id="how-title">How it works</h2>
+      <button type="button" class="btn btn-ghost icon-btn" data-close aria-label="Close this panel"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="drawer-body" tabindex="0" role="region" aria-label="How it works, details">
+      <p>Every lead goes through the same nine steps. The n8n pack runs them across your real tools. This demo runs them in a small web app, so you can try it without any setup.</p>
+      <h3>The nine steps</h3>
+      <ol class="how-steps">
+        <li><strong>Received</strong><span>The form is sent and the bot check passes.</span></li>
+        <li><strong>Checked</strong><span>Name, email and message are checked. The message needs 20 to 1,000 characters.</span></li>
+        <li><strong>Scored</strong><span>The AI reads the message and gives a score, a one-sentence reason, and the company, role, country, budget, timeline and need it can find. If the AI fails, the lead is kept as Needs review and a person decides.</span></li>
+        <li><strong>Spam check</strong><span>If the AI flags spam or abuse, the lead shows as Cold, spam. It stays out of the CRM and gets no alert or reply.</span></li>
+        <li><strong>Duplicate check</strong><span>The same email from the same visitor updates the existing lead instead of making a second one.</span></li>
+        <li><strong>Saved to CRM</strong><span>The lead is saved with its score, reason and owner. Here the CRM is a small table; in the pack it is HubSpot.</span></li>
+        <li><strong>Added to sheet</strong><span>A row is added to the team's sheet with a status for each step. Here it is shown as a table.</span></li>
+        <li><strong>Team alerted</strong><span>Hot leads, and leads that need review, alert the owner. Here the alert is shown as a Slack-style card.</span></li>
+        <li><strong>Lead emailed</strong><span>The lead gets a confirmation. Here it is shown as an email card and nothing is sent.</span></li>
+      </ol>
+      <h3>What each status means</h3>
+      <ul class="status-list" id="status-list"></ul>
+      <h3>Good to know</h3>
+      <ul class="plain-list">
+        <li><strong>Owner</strong> is suggested by region: Americas, Maya; Europe and Africa, Tom; Asia-Pacific, Priya (all fictional).</li>
+        <li><strong>The board</strong> shows read-only sample leads plus your own. Nobody else sees what you send, and it is deleted daily.</li>
+        <li><strong>The AI budget</strong> is shared by all visitors each day. When it is used up, a recorded run plays instead.</li>
+        <li><strong>Times</strong> are shown in your own time zone, with the zone named. They are stored in UTC.</li>
+      </ul>
+    </div>
+  </dialog>
+</body>
+</html>

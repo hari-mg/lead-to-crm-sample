@@ -1,0 +1,939 @@
+[
+ {
+  "name": "plain JSON",
+  "text": "{\"score\": \"hot\", \"reason\": \"Clear project, US$12,000 budget, starts next month, owner decides.\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}",
+  "valid": true,
+  "expect": {
+   "score": "hot",
+   "reason": "Clear project, US$12,000 budget, starts next month, owner decides.",
+   "fields": {
+    "company": "Casa Verde",
+    "role": "Director",
+    "country": "Mexico",
+    "budget_usd": 12000,
+    "timeline": "next month",
+    "need": "new hotel site"
+   },
+   "spam_or_abuse": false
+  }
+ },
+ {
+  "name": "code fence with json tag",
+  "text": "```json\n{\"score\": \"hot\", \"reason\": \"Clear project, US$12,000 budget, starts next month, owner decides.\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}\n```",
+  "valid": true,
+  "expect": {
+   "score": "hot",
+   "reason": "Clear project, US$12,000 budget, starts next month, owner decides.",
+   "fields": {
+    "company": "Casa Verde",
+    "role": "Director",
+    "country": "Mexico",
+    "budget_usd": 12000,
+    "timeline": "next month",
+    "need": "new hotel site"
+   },
+   "spam_or_abuse": false
+  }
+ },
+ {
+  "name": "code fence without tag",
+  "text": "```\n{\"score\": \"hot\", \"reason\": \"Clear project, US$12,000 budget, starts next month, owner decides.\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}\n```",
+  "valid": true,
+  "expect": {
+   "score": "hot",
+   "reason": "Clear project, US$12,000 budget, starts next month, owner decides.",
+   "fields": {
+    "company": "Casa Verde",
+    "role": "Director",
+    "country": "Mexico",
+    "budget_usd": 12000,
+    "timeline": "next month",
+    "need": "new hotel site"
+   },
+   "spam_or_abuse": false
+  }
+ },
+ {
+  "name": "fence marker glued to the object",
+  "text": "```json{\"score\": \"hot\", \"reason\": \"Clear project, US$12,000 budget, starts next month, owner decides.\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}```",
+  "valid": true,
+  "expect": {
+   "score": "hot",
+   "reason": "Clear project, US$12,000 budget, starts next month, owner decides.",
+   "fields": {
+    "company": "Casa Verde",
+    "role": "Director",
+    "country": "Mexico",
+    "budget_usd": 12000,
+    "timeline": "next month",
+    "need": "new hotel site"
+   },
+   "spam_or_abuse": false
+  }
+ },
+ {
+  "name": "reasoning block first, with braces in it",
+  "text": "<think>maybe {\"score\": 1} hmm</think>{\"score\": \"hot\", \"reason\": \"Clear project, US$12,000 budget, starts next month, owner decides.\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}",
+  "valid": true,
+  "expect": {
+   "score": "hot",
+   "reason": "Clear project, US$12,000 budget, starts next month, owner decides.",
+   "fields": {
+    "company": "Casa Verde",
+    "role": "Director",
+    "country": "Mexico",
+    "budget_usd": 12000,
+    "timeline": "next month",
+    "need": "new hotel site"
+   },
+   "spam_or_abuse": false
+  }
+ },
+ {
+  "name": "reasoning block over two lines",
+  "text": "<think>\nlet me think {\n</think>\n{\"score\": \"hot\", \"reason\": \"Clear project, US$12,000 budget, starts next month, owner decides.\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}",
+  "valid": true,
+  "expect": {
+   "score": "hot",
+   "reason": "Clear project, US$12,000 budget, starts next month, owner decides.",
+   "fields": {
+    "company": "Casa Verde",
+    "role": "Director",
+    "country": "Mexico",
+    "budget_usd": 12000,
+    "timeline": "next month",
+    "need": "new hotel site"
+   },
+   "spam_or_abuse": false
+  }
+ },
+ {
+  "name": "prose before and after",
+  "text": "Here is the answer: {\"score\": \"hot\", \"reason\": \"Clear project, US$12,000 budget, starts next month, owner decides.\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false} Hope that helps.",
+  "valid": true,
+  "expect": {
+   "score": "hot",
+   "reason": "Clear project, US$12,000 budget, starts next month, owner decides.",
+   "fields": {
+    "company": "Casa Verde",
+    "role": "Director",
+    "country": "Mexico",
+    "budget_usd": 12000,
+    "timeline": "next month",
+    "need": "new hotel site"
+   },
+   "spam_or_abuse": false
+  }
+ },
+ {
+  "name": "an unclosed reasoning tag does not hide the answer",
+  "text": "<think>still thinking... {\"score\": \"hot\", \"reason\": \"Clear project, US$12,000 budget, starts next month, owner decides.\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}",
+  "valid": true,
+  "expect": {
+   "score": "hot",
+   "reason": "Clear project, US$12,000 budget, starts next month, owner decides.",
+   "fields": {
+    "company": "Casa Verde",
+    "role": "Director",
+    "country": "Mexico",
+    "budget_usd": 12000,
+    "timeline": "next month",
+    "need": "new hotel site"
+   },
+   "spam_or_abuse": false
+  }
+ },
+ {
+  "name": "nested valid object inside a wrapper object",
+  "text": "{\"result\": {\"score\": \"hot\", \"reason\": \"Clear project, US$12,000 budget, starts next month, owner decides.\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}}",
+  "valid": true,
+  "expect": {
+   "score": "hot",
+   "reason": "Clear project, US$12,000 budget, starts next month, owner decides.",
+   "fields": {
+    "company": "Casa Verde",
+    "role": "Director",
+    "country": "Mexico",
+    "budget_usd": 12000,
+    "timeline": "next month",
+    "need": "new hotel site"
+   },
+   "spam_or_abuse": false
+  }
+ },
+ {
+  "name": "first object has no score, second is valid",
+  "text": "{\"note\": \"x\"}\n{\"score\": \"hot\", \"reason\": \"Clear project, US$12,000 budget, starts next month, owner decides.\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}",
+  "valid": true,
+  "expect": {
+   "score": "hot",
+   "reason": "Clear project, US$12,000 budget, starts next month, owner decides.",
+   "fields": {
+    "company": "Casa Verde",
+    "role": "Director",
+    "country": "Mexico",
+    "budget_usd": 12000,
+    "timeline": "next month",
+    "need": "new hotel site"
+   },
+   "spam_or_abuse": false
+  }
+ },
+ {
+  "name": "first object has a bad score, second is valid",
+  "text": "{\"score\": \"lukewarm\", \"reason\": \"Clear project, US$12,000 budget, starts next month, owner decides.\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}\n{\"score\": \"hot\", \"reason\": \"Clear project, US$12,000 budget, starts next month, owner decides.\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}",
+  "valid": true,
+  "expect": {
+   "score": "hot",
+   "reason": "Clear project, US$12,000 budget, starts next month, owner decides.",
+   "fields": {
+    "company": "Casa Verde",
+    "role": "Director",
+    "country": "Mexico",
+    "budget_usd": 12000,
+    "timeline": "next month",
+    "need": "new hotel site"
+   },
+   "spam_or_abuse": false
+  }
+ },
+ {
+  "name": "first object is invalid for budget, second is valid",
+  "text": "{\"score\": \"hot\", \"reason\": \"Clear project, US$12,000 budget, starts next month, owner decides.\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": -5, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false} then {\"score\": \"hot\", \"reason\": \"Clear project, US$12,000 budget, starts next month, owner decides.\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}",
+  "valid": true,
+  "expect": {
+   "score": "hot",
+   "reason": "Clear project, US$12,000 budget, starts next month, owner decides.",
+   "fields": {
+    "company": "Casa Verde",
+    "role": "Director",
+    "country": "Mexico",
+    "budget_usd": 12000,
+    "timeline": "next month",
+    "need": "new hotel site"
+   },
+   "spam_or_abuse": false
+  }
+ },
+ {
+  "name": "warm with nulls",
+  "text": "{\"score\": \"warm\", \"reason\": \"Real need, no budget.\", \"fields\": {\"company\": null, \"role\": null, \"country\": null, \"budget_usd\": null, \"timeline\": null, \"need\": null}, \"spam_or_abuse\": false}",
+  "valid": true,
+  "expect": {
+   "score": "warm",
+   "reason": "Real need, no budget.",
+   "fields": {
+    "company": null,
+    "role": null,
+    "country": null,
+    "budget_usd": null,
+    "timeline": null,
+    "need": null
+   },
+   "spam_or_abuse": false
+  }
+ },
+ {
+  "name": "spam flag true",
+  "text": "{\"score\": \"cold\", \"reason\": \"Backlink spam.\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": true}",
+  "valid": true,
+  "expect": {
+   "score": "cold",
+   "reason": "Backlink spam.",
+   "fields": {
+    "company": "Casa Verde",
+    "role": "Director",
+    "country": "Mexico",
+    "budget_usd": 12000,
+    "timeline": "next month",
+    "need": "new hotel site"
+   },
+   "spam_or_abuse": true
+  }
+ },
+ {
+  "name": "reason of exactly 200 characters",
+  "text": "{\"score\": \"hot\", \"reason\": \"rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}",
+  "valid": true,
+  "expect": {
+   "score": "hot",
+   "reason": "Rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+   "fields": {
+    "company": "Casa Verde",
+    "role": "Director",
+    "country": "Mexico",
+    "budget_usd": 12000,
+    "timeline": "next month",
+    "need": "new hotel site"
+   },
+   "spam_or_abuse": false
+  }
+ },
+ {
+  "name": "reason with spaces around it is trimmed",
+  "text": "{\"score\": \"hot\", \"reason\": \"  padded reason  \", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}",
+  "valid": true,
+  "expect": {
+   "score": "hot",
+   "reason": "Padded reason",
+   "fields": {
+    "company": "Casa Verde",
+    "role": "Director",
+    "country": "Mexico",
+    "budget_usd": 12000,
+    "timeline": "next month",
+    "need": "new hotel site"
+   },
+   "spam_or_abuse": false
+  }
+ },
+ {
+  "name": "reason with quotes and braces inside",
+  "text": "{\"score\": \"hot\", \"reason\": \"She said \\\"go {now}\\\" and meant it.\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}",
+  "valid": true,
+  "expect": {
+   "score": "hot",
+   "reason": "She said \"go {now}\" and meant it.",
+   "fields": {
+    "company": "Casa Verde",
+    "role": "Director",
+    "country": "Mexico",
+    "budget_usd": 12000,
+    "timeline": "next month",
+    "need": "new hotel site"
+   },
+   "spam_or_abuse": false
+  }
+ },
+ {
+  "name": "budget zero",
+  "text": "{\"score\": \"hot\", \"reason\": \"Clear project, US$12,000 budget, starts next month, owner decides.\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 0, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}",
+  "valid": true,
+  "expect": {
+   "score": "hot",
+   "reason": "Clear project, US$12,000 budget, starts next month, owner decides.",
+   "fields": {
+    "company": "Casa Verde",
+    "role": "Director",
+    "country": "Mexico",
+    "budget_usd": 0,
+    "timeline": "next month",
+    "need": "new hotel site"
+   },
+   "spam_or_abuse": false
+  }
+ },
+ {
+  "name": "budget with decimals",
+  "text": "{\"score\": \"hot\", \"reason\": \"Clear project, US$12,000 budget, starts next month, owner decides.\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 1500.5, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}",
+  "valid": true,
+  "expect": {
+   "score": "hot",
+   "reason": "Clear project, US$12,000 budget, starts next month, owner decides.",
+   "fields": {
+    "company": "Casa Verde",
+    "role": "Director",
+    "country": "Mexico",
+    "budget_usd": 1500.5,
+    "timeline": "next month",
+    "need": "new hotel site"
+   },
+   "spam_or_abuse": false
+  }
+ },
+ {
+  "name": "budget null",
+  "text": "{\"score\": \"hot\", \"reason\": \"Clear project, US$12,000 budget, starts next month, owner decides.\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": null, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}",
+  "valid": true,
+  "expect": {
+   "score": "hot",
+   "reason": "Clear project, US$12,000 budget, starts next month, owner decides.",
+   "fields": {
+    "company": "Casa Verde",
+    "role": "Director",
+    "country": "Mexico",
+    "budget_usd": null,
+    "timeline": "next month",
+    "need": "new hotel site"
+   },
+   "spam_or_abuse": false
+  }
+ },
+ {
+  "name": "blank text fields become null",
+  "text": "{\"score\": \"hot\", \"reason\": \"Clear project, US$12,000 budget, starts next month, owner decides.\", \"fields\": {\"company\": \"   \", \"role\": \"\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"\\n\"}, \"spam_or_abuse\": false}",
+  "valid": true,
+  "expect": {
+   "score": "hot",
+   "reason": "Clear project, US$12,000 budget, starts next month, owner decides.",
+   "fields": {
+    "company": null,
+    "role": null,
+    "country": "Mexico",
+    "budget_usd": 12000,
+    "timeline": "next month",
+    "need": null
+   },
+   "spam_or_abuse": false
+  }
+ },
+ {
+  "name": "text fields are trimmed",
+  "text": "{\"score\": \"hot\", \"reason\": \"Clear project, US$12,000 budget, starts next month, owner decides.\", \"fields\": {\"company\": \"  Casa Verde  \", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}",
+  "valid": true,
+  "expect": {
+   "score": "hot",
+   "reason": "Clear project, US$12,000 budget, starts next month, owner decides.",
+   "fields": {
+    "company": "Casa Verde",
+    "role": "Director",
+    "country": "Mexico",
+    "budget_usd": 12000,
+    "timeline": "next month",
+    "need": "new hotel site"
+   },
+   "spam_or_abuse": false
+  }
+ },
+ {
+  "name": "a long field is clipped to 500 characters, not refused",
+  "text": "{\"score\": \"hot\", \"reason\": \"Clear project, US$12,000 budget, starts next month, owner decides.\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn\"}, \"spam_or_abuse\": false}",
+  "valid": true,
+  "expect": {
+   "score": "hot",
+   "reason": "Clear project, US$12,000 budget, starts next month, owner decides.",
+   "fields": {
+    "company": "Casa Verde",
+    "role": "Director",
+    "country": "Mexico",
+    "budget_usd": 12000,
+    "timeline": "next month",
+    "need": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"
+   },
+   "spam_or_abuse": false
+  }
+ },
+ {
+  "name": "a field of exactly 500 characters is kept whole",
+  "text": "{\"score\": \"hot\", \"reason\": \"Clear project, US$12,000 budget, starts next month, owner decides.\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn\"}, \"spam_or_abuse\": false}",
+  "valid": true,
+  "expect": {
+   "score": "hot",
+   "reason": "Clear project, US$12,000 budget, starts next month, owner decides.",
+   "fields": {
+    "company": "Casa Verde",
+    "role": "Director",
+    "country": "Mexico",
+    "budget_usd": 12000,
+    "timeline": "next month",
+    "need": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"
+   },
+   "spam_or_abuse": false
+  }
+ },
+ {
+  "name": "clipping happens after trimming",
+  "text": "{\"score\": \"hot\", \"reason\": \"Clear project, US$12,000 budget, starts next month, owner decides.\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"  nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn  \"}, \"spam_or_abuse\": false}",
+  "valid": true,
+  "expect": {
+   "score": "hot",
+   "reason": "Clear project, US$12,000 budget, starts next month, owner decides.",
+   "fields": {
+    "company": "Casa Verde",
+    "role": "Director",
+    "country": "Mexico",
+    "budget_usd": 12000,
+    "timeline": "next month",
+    "need": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"
+   },
+   "spam_or_abuse": false
+  }
+ },
+ {
+  "name": "extra keys are ignored",
+  "text": "{\"score\": \"hot\", \"reason\": \"Clear project, US$12,000 budget, starts next month, owner decides.\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false, \"extra\": \"x\", \"confidence\": 0.9}",
+  "valid": true,
+  "expect": {
+   "score": "hot",
+   "reason": "Clear project, US$12,000 budget, starts next month, owner decides.",
+   "fields": {
+    "company": "Casa Verde",
+    "role": "Director",
+    "country": "Mexico",
+    "budget_usd": 12000,
+    "timeline": "next month",
+    "need": "new hotel site"
+   },
+   "spam_or_abuse": false
+  }
+ },
+ {
+  "name": "unicode text",
+  "text": "{\"score\": \"hot\", \"reason\": \"Proyecto claro, presupuesto de 12.000 dólares ✓\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}",
+  "valid": true,
+  "expect": {
+   "score": "hot",
+   "reason": "Proyecto claro, presupuesto de 12.000 dólares ✓",
+   "fields": {
+    "company": "Casa Verde",
+    "role": "Director",
+    "country": "Mexico",
+    "budget_usd": 12000,
+    "timeline": "next month",
+    "need": "new hotel site"
+   },
+   "spam_or_abuse": false
+  }
+ },
+ {
+  "name": "negative budget",
+  "text": "{\"score\": \"hot\", \"reason\": \"Clear project, US$12,000 budget, starts next month, owner decides.\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": -1, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}",
+  "valid": false
+ },
+ {
+  "name": "negative budget with decimals",
+  "text": "{\"score\": \"hot\", \"reason\": \"Clear project, US$12,000 budget, starts next month, owner decides.\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": -0.5, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}",
+  "valid": false
+ },
+ {
+  "name": "budget as text",
+  "text": "{\"score\": \"hot\", \"reason\": \"Clear project, US$12,000 budget, starts next month, owner decides.\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": \"12,000\", \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}",
+  "valid": false
+ },
+ {
+  "name": "budget as boolean",
+  "text": "{\"score\": \"hot\", \"reason\": \"Clear project, US$12,000 budget, starts next month, owner decides.\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": true, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}",
+  "valid": false
+ },
+ {
+  "name": "budget key missing",
+  "text": "{\"score\": \"hot\", \"reason\": \"Clear project, US$12,000 budget, starts next month, owner decides.\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}",
+  "valid": false
+ },
+ {
+  "name": "a text field that is a number",
+  "text": "{\"score\": \"hot\", \"reason\": \"Clear project, US$12,000 budget, starts next month, owner decides.\", \"fields\": {\"company\": \"Casa Verde\", \"role\": 7, \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}",
+  "valid": false
+ },
+ {
+  "name": "a text field key missing",
+  "text": "{\"score\": \"hot\", \"reason\": \"Clear project, US$12,000 budget, starts next month, owner decides.\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}",
+  "valid": false
+ },
+ {
+  "name": "score in capitals",
+  "text": "{\"score\": \"HOT\", \"reason\": \"Clear project, US$12,000 budget, starts next month, owner decides.\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}",
+  "valid": false
+ },
+ {
+  "name": "score unknown",
+  "text": "{\"score\": \"lukewarm\", \"reason\": \"Clear project, US$12,000 budget, starts next month, owner decides.\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}",
+  "valid": false
+ },
+ {
+  "name": "score missing",
+  "text": "{\"reason\": \"Clear project, US$12,000 budget, starts next month, owner decides.\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}",
+  "valid": false
+ },
+ {
+  "name": "reason blank",
+  "text": "{\"score\": \"hot\", \"reason\": \"   \", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}",
+  "valid": false
+ },
+ {
+  "name": "reason missing",
+  "text": "{\"score\": \"hot\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}",
+  "valid": false
+ },
+ {
+  "name": "reason 201 characters is trimmed to 199 plus an ellipsis, not refused",
+  "text": "{\"score\": \"hot\", \"reason\": \"rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}",
+  "valid": true,
+  "expect": {
+   "score": "hot",
+   "reason": "Rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…",
+   "fields": {
+    "company": "Casa Verde",
+    "role": "Director",
+    "country": "Mexico",
+    "budget_usd": 12000,
+    "timeline": "next month",
+    "need": "new hotel site"
+   },
+   "spam_or_abuse": false,
+   "reason_trimmed": true
+  }
+ },
+ {
+  "name": "reason 201 characters once trimmed of its spaces is kept? (201 after trim is cut)",
+  "text": "{\"score\": \"hot\", \"reason\": \" rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr \", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}",
+  "valid": true,
+  "expect": {
+   "score": "hot",
+   "reason": "Rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…",
+   "fields": {
+    "company": "Casa Verde",
+    "role": "Director",
+    "country": "Mexico",
+    "budget_usd": 12000,
+    "timeline": "next month",
+    "need": "new hotel site"
+   },
+   "spam_or_abuse": false,
+   "reason_trimmed": true
+  }
+ },
+ {
+  "name": "spam flag as text",
+  "text": "{\"score\": \"hot\", \"reason\": \"Clear project, US$12,000 budget, starts next month, owner decides.\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": \"false\"}",
+  "valid": false
+ },
+ {
+  "name": "spam flag missing",
+  "text": "{\"score\": \"hot\", \"reason\": \"Clear project, US$12,000 budget, starts next month, owner decides.\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}}",
+  "valid": false
+ },
+ {
+  "name": "fields missing",
+  "text": "{\"score\": \"hot\", \"reason\": \"Clear project, US$12,000 budget, starts next month, owner decides.\", \"spam_or_abuse\": false}",
+  "valid": false
+ },
+ {
+  "name": "fields is null",
+  "text": "{\"score\": \"hot\", \"reason\": \"Clear project, US$12,000 budget, starts next month, owner decides.\", \"fields\": null, \"spam_or_abuse\": false}",
+  "valid": false
+ },
+ {
+  "name": "fields is a list",
+  "text": "{\"score\": \"hot\", \"reason\": \"Clear project, US$12,000 budget, starts next month, owner decides.\", \"fields\": [1, 2], \"spam_or_abuse\": false}",
+  "valid": false
+ },
+ {
+  "name": "empty text",
+  "text": "",
+  "valid": false
+ },
+ {
+  "name": "only spaces",
+  "text": "   \n ",
+  "valid": false
+ },
+ {
+  "name": "no JSON at all",
+  "text": "I think this lead is hot.",
+  "valid": false
+ },
+ {
+  "name": "a JSON list",
+  "text": "[1, 2, 3]",
+  "valid": false
+ },
+ {
+  "name": "an answer inside a JSON list is still found (every brace is tried)",
+  "text": "[{\"score\": \"hot\", \"reason\": \"Clear project, US$12,000 budget, starts next month, owner decides.\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}]",
+  "valid": true,
+  "expect": {
+   "score": "hot",
+   "reason": "Clear project, US$12,000 budget, starts next month, owner decides.",
+   "fields": {
+    "company": "Casa Verde",
+    "role": "Director",
+    "country": "Mexico",
+    "budget_usd": 12000,
+    "timeline": "next month",
+    "need": "new hotel site"
+   },
+   "spam_or_abuse": false
+  }
+ },
+ {
+  "name": "truncated answer",
+  "text": "{\"score\": \"hot\", \"reason\": \"Clear project, US$12,000 budget, starts next month, owner decides.\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_ab",
+  "valid": false
+ },
+ {
+  "name": "the answer only inside a closed reasoning block",
+  "text": "<think>{\"score\": \"hot\", \"reason\": \"Clear project, US$12,000 budget, starts next month, owner decides.\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}</think>",
+  "valid": false
+ },
+ {
+  "name": "an empty object",
+  "text": "{}",
+  "valid": false
+ },
+ {
+  "name": "braces that are not JSON",
+  "text": "{ hot } and { warm }",
+  "valid": false
+ },
+ {
+  "name": "a quoted string, not an object",
+  "text": "\"{\\\"score\\\": \\\"hot\\\", \\\"reason\\\": \\\"Clear project, US$12,000 budget, starts next month, owner decides.\\\", \\\"fields\\\": {\\\"company\\\": \\\"Casa Verde\\\", \\\"role\\\": \\\"Director\\\", \\\"country\\\": \\\"Mexico\\\", \\\"budget_usd\\\": 12000, \\\"timeline\\\": \\\"next month\\\", \\\"need\\\": \\\"new hotel site\\\"}, \\\"spam_or_abuse\\\": false}\"",
+  "valid": false
+ },
+ {
+  "name": "reason starting in lower case gets a capital",
+  "text": "{\"score\": \"hot\", \"reason\": \"the sender is the decider, budget $18,000, starts this month.\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}",
+  "valid": true,
+  "expect": {
+   "score": "hot",
+   "reason": "The sender is the decider, budget $18,000, starts this month.",
+   "fields": {
+    "company": "Casa Verde",
+    "role": "Director",
+    "country": "Mexico",
+    "budget_usd": 12000,
+    "timeline": "next month",
+    "need": "new hotel site"
+   },
+   "spam_or_abuse": false
+  }
+ },
+ {
+  "name": "reason with leading space and lower case",
+  "text": "{\"score\": \"hot\", \"reason\": \"  the sender signs off.\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}",
+  "valid": true,
+  "expect": {
+   "score": "hot",
+   "reason": "The sender signs off.",
+   "fields": {
+    "company": "Casa Verde",
+    "role": "Director",
+    "country": "Mexico",
+    "budget_usd": 12000,
+    "timeline": "next month",
+    "need": "new hotel site"
+   },
+   "spam_or_abuse": false
+  }
+ },
+ {
+  "name": "reason already capitalised or starting with a digit is left alone",
+  "text": "{\"score\": \"hot\", \"reason\": \"18,000 USD budget, starts now.\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}",
+  "valid": true,
+  "expect": {
+   "score": "hot",
+   "reason": "18,000 USD budget, starts now.",
+   "fields": {
+    "company": "Casa Verde",
+    "role": "Director",
+    "country": "Mexico",
+    "budget_usd": 12000,
+    "timeline": "next month",
+    "need": "new hotel site"
+   },
+   "spam_or_abuse": false
+  }
+ },
+ {
+  "name": "a long reason in words is cut at a word boundary with an ellipsis",
+  "text": "{\"score\": \"hot\", \"reason\": \"word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}",
+  "valid": true,
+  "expect": {
+   "score": "hot",
+   "reason": "Word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word…",
+   "fields": {
+    "company": "Casa Verde",
+    "role": "Director",
+    "country": "Mexico",
+    "budget_usd": 12000,
+    "timeline": "next month",
+    "need": "new hotel site"
+   },
+   "spam_or_abuse": false,
+   "reason_trimmed": true
+  }
+ },
+ {
+  "name": "a comma at the cut is dropped before the ellipsis",
+  "text": "{\"score\": \"hot\", \"reason\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbbbbbb\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}",
+  "valid": true,
+  "expect": {
+   "score": "hot",
+   "reason": "Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa…",
+   "fields": {
+    "company": "Casa Verde",
+    "role": "Director",
+    "country": "Mexico",
+    "budget_usd": 12000,
+    "timeline": "next month",
+    "need": "new hotel site"
+   },
+   "spam_or_abuse": false,
+   "reason_trimmed": true
+  }
+ },
+ {
+  "name": "a space exactly at the limit keeps the whole last word",
+  "text": "{\"score\": \"hot\", \"reason\": \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb tail\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}",
+  "valid": true,
+  "expect": {
+   "score": "hot",
+   "reason": "Bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb…",
+   "fields": {
+    "company": "Casa Verde",
+    "role": "Director",
+    "country": "Mexico",
+    "budget_usd": 12000,
+    "timeline": "next month",
+    "need": "new hotel site"
+   },
+   "spam_or_abuse": false,
+   "reason_trimmed": true
+  }
+ },
+ {
+  "name": "a lower-case long reason gets its capital and the cut",
+  "text": "{\"score\": \"hot\", \"reason\": \"the sender wants a site, the sender wants a site, the sender wants a site, the sender wants a site, the sender wants a site, the sender wants a site, the sender wants a site, the sender wants a site, the sender wants a site, the sender wants a site, the sender wants a site, the sender wants a site, the sender wants a site, the sender wants a site, the sender wants a site, the sender wants a site, the sender wants a site, the sender wants a site, the sender wants a site, the sender wants a site, \", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}",
+  "valid": true,
+  "expect": {
+   "score": "hot",
+   "reason": "The sender wants a site, the sender wants a site, the sender wants a site, the sender wants a site, the sender wants a site, the sender wants a site, the sender wants a site, the sender wants a site…",
+   "fields": {
+    "company": "Casa Verde",
+    "role": "Director",
+    "country": "Mexico",
+    "budget_usd": 12000,
+    "timeline": "next month",
+    "need": "new hotel site"
+   },
+   "spam_or_abuse": false,
+   "reason_trimmed": true
+  }
+ },
+ {
+  "name": "reason: a newline right at the cut keeps the whole last word",
+  "text": "{\"score\": \"hot\", \"reason\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\\nzzzz\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}",
+  "valid": true,
+  "expect": {
+   "score": "hot",
+   "reason": "Xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy…",
+   "fields": {
+    "company": "Casa Verde",
+    "role": "Director",
+    "country": "Mexico",
+    "budget_usd": 12000,
+    "timeline": "next month",
+    "need": "new hotel site"
+   },
+   "spam_or_abuse": false,
+   "reason_trimmed": true
+  }
+ },
+ {
+  "name": "reason: sharp s as the first letter becomes SS and counts as two characters",
+  "text": "{\"score\": \"hot\", \"reason\": \"\\u00dfxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}",
+  "valid": true,
+  "expect": {
+   "score": "hot",
+   "reason": "SSxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…",
+   "fields": {
+    "company": "Casa Verde",
+    "role": "Director",
+    "country": "Mexico",
+    "budget_usd": 12000,
+    "timeline": "next month",
+    "need": "new hotel site"
+   },
+   "spam_or_abuse": false,
+   "reason_trimmed": true
+  }
+ },
+ {
+  "name": "reason: a NEL character (x85) in the last word is a word boundary as in Python",
+  "text": "{\"score\": \"hot\", \"reason\": \"a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\\u0085cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}",
+  "valid": true,
+  "expect": {
+   "score": "hot",
+   "reason": "A a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb…",
+   "fields": {
+    "company": "Casa Verde",
+    "role": "Director",
+    "country": "Mexico",
+    "budget_usd": 12000,
+    "timeline": "next month",
+    "need": "new hotel site"
+   },
+   "spam_or_abuse": false,
+   "reason_trimmed": true
+  }
+ },
+ {
+  "name": "reason: a x1c separator in the last word is a word boundary as in Python",
+  "text": "{\"score\": \"hot\", \"reason\": \"a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\\u001ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}",
+  "valid": true,
+  "expect": {
+   "score": "hot",
+   "reason": "A a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb…",
+   "fields": {
+    "company": "Casa Verde",
+    "role": "Director",
+    "country": "Mexico",
+    "budget_usd": 12000,
+    "timeline": "next month",
+    "need": "new hotel site"
+   },
+   "spam_or_abuse": false,
+   "reason_trimmed": true
+  }
+ },
+ {
+  "name": "reason: a byte order mark in front is kept (not whitespace in Python) and nothing is capitalised",
+  "text": "{\"score\": \"hot\", \"reason\": \"\\ufeffthe sender is ready and wants a site\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}",
+  "valid": true,
+  "expect": {
+   "score": "hot",
+   "reason": "﻿the sender is ready and wants a site",
+   "fields": {
+    "company": "Casa Verde",
+    "role": "Director",
+    "country": "Mexico",
+    "budget_usd": 12000,
+    "timeline": "next month",
+    "need": "new hotel site"
+   },
+   "spam_or_abuse": false
+  }
+ },
+ {
+  "name": "reason: a first letter outside the basic plane is capitalised by code point",
+  "text": "{\"score\": \"hot\", \"reason\": \"\\ud801\\udc28xxxxxxxxxx\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}",
+  "valid": true,
+  "expect": {
+   "score": "hot",
+   "reason": "𐐀xxxxxxxxxx",
+   "fields": {
+    "company": "Casa Verde",
+    "role": "Director",
+    "country": "Mexico",
+    "budget_usd": 12000,
+    "timeline": "next month",
+    "need": "new hotel site"
+   },
+   "spam_or_abuse": false
+  }
+ },
+ {
+  "name": "a reason of only a byte order mark is not blank",
+  "text": "{\"score\": \"hot\", \"reason\": \"\\ufeff\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}",
+  "valid": true,
+  "expect": {
+   "score": "hot",
+   "reason": "﻿",
+   "fields": {
+    "company": "Casa Verde",
+    "role": "Director",
+    "country": "Mexico",
+    "budget_usd": 12000,
+    "timeline": "next month",
+    "need": "new hotel site"
+   },
+   "spam_or_abuse": false
+  }
+ },
+ {
+  "name": "a reason of only a x1c separator is blank",
+  "text": "{\"score\": \"hot\", \"reason\": \"\\u001c\", \"fields\": {\"company\": \"Casa Verde\", \"role\": \"Director\", \"country\": \"Mexico\", \"budget_usd\": 12000, \"timeline\": \"next month\", \"need\": \"new hotel site\"}, \"spam_or_abuse\": false}",
+  "valid": false
+ }
+]

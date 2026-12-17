@@ -1,0 +1,4 @@
+Overpass (weights 400, 600, 700, 800, Latin subset), self-hosted so the page makes no request to another site.
+Source: the npm package @fontsource/overpass 5.3.1 (files/overpass-latin-<weight>-normal.woff2), fetched 2026-12-16.
+Copyright 2021 The Overpass Project Authors (https://github.com/RedHatOfficial/Overpass).
+Licence: SIL Open Font License 1.1 (https://openfontlicense.org). The fonts may be used, bundled and redistributed with software; they may not be sold on their own.

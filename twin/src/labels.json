@@ -1,0 +1,16 @@
+{
+  "lead": "Lead",
+  "score": "Score",
+  "hot": "Hot",
+  "warm": "Warm",
+  "cold": "Cold",
+  "needs_review": "Needs review",
+  "spam": "Spam",
+  "reason": "Reason",
+  "owner": "Owner",
+  "source": "Source",
+  "duplicate": "Updated existing lead",
+  "run": "Run",
+  "step": "Step",
+  "alert": "Alert"
+}

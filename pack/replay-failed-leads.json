@@ -1,0 +1,2378 @@
+{
+  "name": "Replay failed leads",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "Sample project, made-up data (Tallpine Studio, fictional). Replay failed leads. Started by hand after the fix. It reads the open rows of the Failed leads tab and runs only the steps not yet done, so no second Slack alert or email goes out. A lead whose Leads row is already done is only marked Replayed. If the email still fails, the row stays open and the next run sends only the email. If HubSpot still refuses a lead after its tries, that row stays open with the new error text and the run goes on to the next row.",
+        "height": 180,
+        "width": 760,
+        "color": 7
+      },
+      "id": "eda15796-e763-5f28-a18b-74e915d5f58f",
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -320
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "493434d9-b026-5e5c-977a-c36347e9e62a",
+      "name": "Manual start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c128e0bf-ca12-52cf-80e3-cb2a1c62575e",
+              "name": "sheetId",
+              "value": "YOUR_SHEET_ID",
+              "type": "string"
+            },
+            {
+              "id": "2ece8770-ad4b-5d83-bf00-cbedef28f42d",
+              "name": "slackLeadsChannel",
+              "value": "leads",
+              "type": "string"
+            },
+            {
+              "id": "35737397-060c-52e6-b2ea-73517f78ea0b",
+              "name": "slackAlertsChannel",
+              "value": "lead-alerts",
+              "type": "string"
+            },
+            {
+              "id": "f815ed23-7599-5128-ad54-338b5b587340",
+              "name": "emailFrom",
+              "value": "hello@tallpine.example",
+              "type": "string"
+            },
+            {
+              "id": "dfd947ff-3771-57f9-8877-908c472eb1ad",
+              "name": "emailOverrideTo",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "d718a794-a436-5513-b8cc-60741f5e2cfe",
+              "name": "businessName",
+              "value": "Tallpine Studio (fictional)",
+              "type": "string"
+            },
+            {
+              "id": "5cc85d2f-0f01-58e5-9082-71654eeaae3d",
+              "name": "n8nBaseUrl",
+              "value": "http://localhost:5678",
+              "type": "string"
+            },
+            {
+              "id": "d85c7f80-a801-5ec1-bb90-6a5c9a930a38",
+              "name": "hubspotContactUrl",
+              "value": "https://app.hubspot.com/contacts/YOUR_PORTAL_ID/record/0-1/{id}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "744cceae-7757-5582-a666-37a006b9fb3d",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        0
+      ],
+      "notes": "Every instance value lives in this node. Credentials stay in n8n, named in each node.",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Settings').first().json.sheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Failed leads",
+          "mode": "name"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "status",
+              "lookupValue": "open"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ba98cc53-a381-54eb-b827-a2658404f6df",
+      "name": "Read failed leads",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        520,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "google-sheets",
+          "name": "Google Sheets"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Settings').first().json.sheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "e8f6cf39-a012-50e9-911d-7c9105265e2c",
+      "name": "Read Leads",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        780,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "google-sheets",
+          "name": "Google Sheets"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Replay failed leads: turn each open row of the Failed leads tab back into the lead and the status of each step.\n// Input: the rows of the Leads tab (node \"Read Leads\"). The open rows come from the node \"Read failed leads\".\n// A lead whose Leads row is already `done`, written for this submission or a later one, is flagged alreadyDone: Replay then sends nothing again.\nconst leadsRows = $input.all().map((it) => it.json);\nconst failedRows = $('Read failed leads').all().map((it) => it.json);\nconst key = (v) => String(v == null ? '' : v).trim().toLowerCase();\nconst alreadySaved = (core) => {\n  const at = Date.parse(core.lead.receivedAt);\n  return Number.isFinite(at) && leadsRows.some((l) => key(l.email) === core.lead.emailKey && key(l.status) === 'done' && Date.parse(l.received_at) >= at);\n};\nconst out = [];\nfor (const r of failedRows) {\n  if (key(r.status) !== 'open' || !r.email) continue;\n  try {\n    const core = JSON.parse(r.lead_json);\n    const steps = JSON.parse(r.steps_json);\n    if (!core || !core.lead || !core.lead.emailKey || !steps) throw new Error('the row has no lead');\n    out.push({ json: { failedEmail: String(r.email), readable: true, core, steps, alreadyDone: alreadySaved(core), error: String(r.error || '') } });\n  } catch (e) {\n    out.push({ json: { failedEmail: String(r.email), readable: false, problem: String(e.message || e).slice(0, 200) } });\n  }\n}\nreturn out;"
+      },
+      "id": "4de4fe32-135e-5af7-b521-9651de46be65",
+      "name": "Open rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "66cebe16-075d-530d-be1d-ea309fb39cbf",
+      "name": "Loop over leads",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1300,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "fb80e98d-2fb3-5c86-9f6b-8718ae14f8e3",
+              "leftValue": "={{ $json.readable }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5095f4e5-e55a-58b7-8d15-5fe4056f5237",
+      "name": "Readable?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1560,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Settings').first().json.sheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Failed leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ $json.failedEmail }}",
+            "status": "={{ 'unreadable' }}",
+            "error": "={{ $json.problem }}"
+          },
+          "matchingColumns": [
+            "email"
+          ],
+          "schema": [
+            {
+              "id": "failed_at",
+              "displayName": "failed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "failed_step",
+              "displayName": "failed_step",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "error",
+              "displayName": "error",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "execution_id",
+              "displayName": "execution_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "replayed_at",
+              "displayName": "replayed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "lead_json",
+              "displayName": "lead_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "steps_json",
+              "displayName": "steps_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "d5e05a94-3403-509b-9f6d-54707c71dabb",
+      "name": "Mark unreadable",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1820,
+        -300
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "google-sheets",
+          "name": "Google Sheets"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4b614df1-21be-51cd-9971-cd63fbd272f6",
+              "leftValue": "={{ $json.alreadyDone }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "6240e522-6edf-5b0d-b460-77674293f4cd",
+      "name": "Already saved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1820,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Settings').first().json.sheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Failed leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ $json.failedEmail }}",
+            "status": "={{ 'Replayed' }}",
+            "replayed_at": "={{ new Date().toISOString() }}",
+            "error": "={{ ($json.error ? $json.error + ' | ' : '') + 'Replay: the Leads row for this lead is already done, so nothing was sent again.' }}"
+          },
+          "matchingColumns": [
+            "email"
+          ],
+          "schema": [
+            {
+              "id": "failed_at",
+              "displayName": "failed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "failed_step",
+              "displayName": "failed_step",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "error",
+              "displayName": "error",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "execution_id",
+              "displayName": "execution_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "replayed_at",
+              "displayName": "replayed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "lead_json",
+              "displayName": "lead_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "steps_json",
+              "displayName": "steps_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "40a83e27-5835-53bd-9455-fd9d86df15e0",
+      "name": "Mark already saved",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2080,
+        -200
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "google-sheets",
+          "name": "Google Sheets"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "11cbd5fd-0ec0-5ad4-aaa9-5a7426e07128",
+              "leftValue": "={{ $json.core.spam !== true && $json.steps['Saved to CRM'] !== 'done' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "46c082b6-066e-5317-8321-fd9886a4b330",
+      "name": "Needs CRM?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2080,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "resource": "contact",
+        "operation": "search",
+        "returnAll": false,
+        "limit": 1,
+        "filterGroupsUi": {
+          "filterGroupsValues": [
+            {
+              "filtersUi": {
+                "filterValues": [
+                  {
+                    "propertyName": "email|string",
+                    "operator": "EQ",
+                    "value": "={{ $('Loop over leads').item.json.core.lead.emailKey }}"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {}
+      },
+      "id": "05fa163a-506f-50f7-aa55-6f91c22f881d",
+      "name": "Find contact",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.3,
+      "position": [
+        2340,
+        160
+      ],
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "hubspot-service-key",
+          "name": "HubSpot service key"
+        }
+      },
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5cd28dde-406e-5829-8aa3-83fe918a737b",
+              "leftValue": "={{ $json.error }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "4d9630dc-300e-5544-bc70-d4a5013a6b6d",
+      "name": "Search failed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2470,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5fd69c6d-0c4d-559a-8204-fe71b9edf489",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ea6203d8-72a9-562d-aad0-96e28f665e60",
+      "name": "Contact found?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2730,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "resource": "contact",
+        "operation": "upsert",
+        "email": "={{ $('Loop over leads').item.json.core.lead.emailKey }}",
+        "additionalFields": {
+          "companyName": "={{ $('Loop over leads').item.json.core.lead.company || $('Loop over leads').item.json.core.company || '' }}",
+          "firstName": "={{ $('Loop over leads').item.json.core.lead.name.trim().split(/\\s+/)[0] }}",
+          "lastName": "={{ $('Loop over leads').item.json.core.lead.name.trim().split(/\\s+/).slice(1).join(' ') }}",
+          "jobTitle": "={{ $('Loop over leads').item.json.core.role || '' }}",
+          "country": "={{ $('Loop over leads').item.json.core.country || '' }}",
+          "message": "={{ ($('Loop over leads').item.json.core.flagNote ? $('Loop over leads').item.json.core.flagNote + '\\n\\n' : '') + 'Need: ' + ($('Loop over leads').item.json.core.need || 'not stated') + '\\nBudget (USD): ' + ($('Loop over leads').item.json.core.budgetUsd == null ? 'not stated' : $('Loop over leads').item.json.core.budgetUsd) + '\\nTimeline: ' + ($('Loop over leads').item.json.core.timeline || 'not stated') + '\\n\\nMessage: ' + $('Loop over leads').item.json.core.lead.message }}",
+          "customPropertiesUi": {
+            "customPropertiesValues": [
+              {
+                "property": "ai_lead_score",
+                "value": "={{ $('Loop over leads').item.json.core.score }}"
+              },
+              {
+                "property": "ai_lead_reason",
+                "value": "={{ $('Loop over leads').item.json.core.reason }}"
+              },
+              {
+                "property": "ai_suggested_owner",
+                "value": "={{ $('Loop over leads').item.json.core.owner }}"
+              }
+            ]
+          }
+        },
+        "options": {}
+      },
+      "id": "1d08f45f-5c95-56fb-bd8b-329d98db7a11",
+      "name": "Update contact",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.3,
+      "position": [
+        2860,
+        80
+      ],
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "hubspot-service-key",
+          "name": "HubSpot service key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "resource": "contact",
+        "operation": "upsert",
+        "email": "={{ $('Loop over leads').item.json.core.lead.emailKey }}",
+        "additionalFields": {
+          "companyName": "={{ $('Loop over leads').item.json.core.lead.company || $('Loop over leads').item.json.core.company || '' }}",
+          "firstName": "={{ $('Loop over leads').item.json.core.lead.name.trim().split(/\\s+/)[0] }}",
+          "lastName": "={{ $('Loop over leads').item.json.core.lead.name.trim().split(/\\s+/).slice(1).join(' ') }}",
+          "jobTitle": "={{ $('Loop over leads').item.json.core.role || '' }}",
+          "country": "={{ $('Loop over leads').item.json.core.country || '' }}",
+          "message": "={{ ($('Loop over leads').item.json.core.flagNote ? $('Loop over leads').item.json.core.flagNote + '\\n\\n' : '') + 'Need: ' + ($('Loop over leads').item.json.core.need || 'not stated') + '\\nBudget (USD): ' + ($('Loop over leads').item.json.core.budgetUsd == null ? 'not stated' : $('Loop over leads').item.json.core.budgetUsd) + '\\nTimeline: ' + ($('Loop over leads').item.json.core.timeline || 'not stated') + '\\n\\nMessage: ' + $('Loop over leads').item.json.core.lead.message }}",
+          "customPropertiesUi": {
+            "customPropertiesValues": [
+              {
+                "property": "ai_lead_score",
+                "value": "={{ $('Loop over leads').item.json.core.score }}"
+              },
+              {
+                "property": "ai_lead_reason",
+                "value": "={{ $('Loop over leads').item.json.core.reason }}"
+              },
+              {
+                "property": "ai_suggested_owner",
+                "value": "={{ $('Loop over leads').item.json.core.owner }}"
+              }
+            ]
+          }
+        },
+        "options": {}
+      },
+      "id": "8518851a-2f0d-5e1e-a20d-f5bc947002ba",
+      "name": "Create contact",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.3,
+      "position": [
+        2860,
+        240
+      ],
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "hubspot-service-key",
+          "name": "HubSpot service key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Replay: HubSpot still refuses this lead after its tries (a bad address, a limit, an outage). Do not stop the loop: write the new error text\n// into this row's `error` column, keep the row open, and let the loop go on to the next row. The next Replay tries this row again.\nconst row = $('Loop over leads').item.json;\nconst err = $json.error;\nconst why = typeof err === 'string' ? err : err && (err.message || err.description) ? (err.message || err.description) : err ? JSON.stringify(err) : 'HubSpot refused the lead';\nreturn { json: { failedEmail: row.failedEmail, error: ('Replay ' + new Date().toISOString() + ': HubSpot still fails: ' + why).slice(0, 500) } };"
+      },
+      "id": "7f002cc1-b623-5f5e-a6e0-44b48d8088bc",
+      "name": "Replay failed again",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3120,
+        380
+      ],
+      "notes": "HubSpot still refuses this lead after its tries. The row stays open with the new error text and the loop goes on to the next row.",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Settings').first().json.sheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Failed leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ $json.failedEmail }}",
+            "status": "={{ 'open' }}",
+            "error": "={{ $json.error }}"
+          },
+          "matchingColumns": [
+            "email"
+          ],
+          "schema": [
+            {
+              "id": "failed_at",
+              "displayName": "failed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "failed_step",
+              "displayName": "failed_step",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "error",
+              "displayName": "error",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "execution_id",
+              "displayName": "execution_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "replayed_at",
+              "displayName": "replayed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "lead_json",
+              "displayName": "lead_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "steps_json",
+              "displayName": "steps_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "8af5a574-f1e0-54df-920f-36c1c69ad639",
+      "name": "Mark still open",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3380,
+        380
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "google-sheets",
+          "name": "Google Sheets"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Replay: the CRM step ran now. Note the HubSpot id and that the two steps are done.\nconst base = $('Loop over leads').item.json;\nconst hubspotId = String($json.vid != null ? $json.vid : $json.id != null ? $json.id : '');\nreturn { json: { failedEmail: base.failedEmail, core: { ...base.core, hubspotId }, steps: { ...base.steps, 'Duplicate check': 'done', 'Saved to CRM': 'done' } } };"
+      },
+      "id": "4ba12292-f592-5be4-8ffe-da8f2ed1a53c",
+      "name": "Replay saved to CRM",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3120,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Replay: write the texts the Slack alert and the email use, and say which of the two still has to be sent.\n// The input is the lead as read from the Failed leads tab, or the same lead after the CRM step.\n// Slack control characters (Slack's documented escaping): & < > are written as entities, so a person's text can never become a mention, a link or a channel call.\nfunction slackEsc(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }\n\n// Texts for the Slack alert and the confirmation email. One source for Lead intake and Replay, so a replayed step reads the same.\n// Every value that came from a visitor, the AI or a sheet goes through slackEsc (lib_slack.js) before it enters Slack text.\nfunction usd(n) { return n == null || n === '' ? 'not stated' : 'US$' + Number(n).toLocaleString('en-US'); }\nfunction firstName(name) { return String(name || '').trim().split(/\\s+/)[0] || 'there'; }\nfunction compose(S, s) {\n  const lead = S.lead;\n  const company = S.company || lead.company || '';\n  const who = slackEsc(lead.name) + (company ? ' (' + slackEsc(company) + ')' : '') + ', ' + slackEsc(lead.email);\n  const mention = S.ownerSlackId ? ' (<@' + S.ownerSlackId + '>)' : '';\n  const link = S.hubspotId && s.hubspotContactUrl ? '\\nHubSpot: <' + String(s.hubspotContactUrl).replace('{id}', S.hubspotId) + '|open contact>' : '';\n  const dup = S.duplicate ? '\\n_Updated existing lead: this email was already in the CRM._' : '';\n  const alertText = S.needsReview\n    ? ':warning: *Needs review.* The AI could not score this lead, so a person should read it.\\n' + who + '\\n' + slackEsc(S.reason) + '\\nSuggested owner: *' + slackEsc(S.owner) + '*' + mention + link + dup + '\\n_Sample project, made-up data._'\n    : ':fire: *Hot lead* for *' + slackEsc(S.owner) + '*' + mention + '\\n' + who + '\\n' + slackEsc(S.reason) + '\\nBudget: ' + usd(S.budgetUsd) + ' | Timeline: ' + slackEsc(S.timeline || 'not stated') + ' | Need: ' + slackEsc(S.need || 'not stated') + link + dup + '\\n_Sample project, made-up data._';\n  const emailSubject = 'We got your message, ' + firstName(lead.name);\n  // A fixed thank-you: it never repeats what the visitor typed, so the form cannot be used to send text to someone else's address.\n  const emailBody = 'Hi ' + firstName(lead.name) + ',\\n\\nThanks for getting in touch with ' + (s.businessName || 'us') + '. We have your message, and someone will reply within one working day.\\n\\nBest wishes,\\nThe ' + (s.businessName || 'team') + '\\n\\n(Sample project, made-up data. This is not a real business.)';\n  return { alertText, emailSubject, emailBody };\n}\n\nconst s = $('Settings').first().json;\nconst { failedEmail, core, steps } = $json;\nreturn { json: {\n  failedEmail, core, steps, ...compose({ ...core }, s),\n  needAlert: core.spam !== true && core.alertNeeded === true && steps['Team alerted'] !== 'done',\n  needEmail: core.spam !== true && steps['Lead emailed'] !== 'done',\n} };"
+      },
+      "id": "4d36ba4b-fd73-57be-bf9e-288dcb4cd2ef",
+      "name": "Prepare texts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3380,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "05f5648e-5b66-5d7c-a7b3-1dc00fa31a74",
+              "leftValue": "={{ $json.needAlert }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ea262b7d-9831-55f7-81cf-0d3444806cfb",
+      "name": "Alert needed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3640,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "accessToken",
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Prepare texts').item.json.core.needsReview ? $('Settings').first().json.slackAlertsChannel : $('Settings').first().json.slackLeadsChannel }}",
+          "mode": "id"
+        },
+        "messageType": "text",
+        "text": "={{ $('Prepare texts').item.json.alertText }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "id": "35027954-5b39-5118-bbbf-7a198c8573d9",
+      "name": "Alert team",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        3900,
+        -120
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "slack-bot",
+          "name": "Slack bot"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Settings').first().json.sheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Failed leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ $('Prepare texts').item.json.failedEmail }}",
+            "steps_json": "={{ JSON.stringify(Object.assign({}, $('Prepare texts').item.json.steps, { 'Team alerted': 'done' })) }}"
+          },
+          "matchingColumns": [
+            "email"
+          ],
+          "schema": [
+            {
+              "id": "failed_at",
+              "displayName": "failed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "failed_step",
+              "displayName": "failed_step",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "error",
+              "displayName": "error",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "execution_id",
+              "displayName": "execution_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "replayed_at",
+              "displayName": "replayed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "lead_json",
+              "displayName": "lead_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "steps_json",
+              "displayName": "steps_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "5861cd7a-8dea-534a-82e9-0c8d8c649db8",
+      "name": "Save alert done",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        4160,
+        -120
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "google-sheets",
+          "name": "Google Sheets"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1465368c-bffe-56b2-9a9f-fc783d667287",
+              "leftValue": "={{ $('Prepare texts').item.json.needEmail }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "86dbd1b5-fc8a-5df4-ac39-58777f082875",
+      "name": "Email needed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4420,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "email",
+        "operation": "send",
+        "fromEmail": "={{ $('Settings').first().json.emailFrom }}",
+        "toEmail": "={{ $('Settings').first().json.emailOverrideTo || $('Prepare texts').item.json.core.lead.email }}",
+        "subject": "={{ $('Prepare texts').item.json.emailSubject }}",
+        "emailFormat": "text",
+        "text": "={{ $('Prepare texts').item.json.emailBody }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "825f5a66-fc54-5697-8e74-808046a395f5",
+      "name": "Email lead",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        4680,
+        -120
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "mailpit-smtp",
+          "name": "Mailpit SMTP"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Replay: the confirmation email could not be sent. Say so and carry on: the lead's alert and CRM steps are already recorded as done.\nconst err = $json.error;\nconst why = typeof err === 'string' ? err : err && (err.message || err.description) ? (err.message || err.description) : 'the email step failed';\nreturn { json: { emailFailed: true, emailError: String(why).slice(0, 200) } };"
+      },
+      "id": "95212d5e-22a5-50f8-87df-f2aa093926de",
+      "name": "Email failed",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4940,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Replay: every step that had to run has run (a failing Slack or sheet step stops the run before this node). Build the final statuses and the Leads row.\n// If the email failed, the step is recorded as failed, the Failed leads row stays open, and the next Replay sends only the email.\n// One row of the Leads tab. The column names are the tab's header row (see SETUP.md); the nine step columns carry the step names of SPEC section 4.\nfunction leadsRow(S, steps, status, now) {\n  const L = S.lead;\n  return {\n    received_at: L.receivedAt, email: L.emailKey, name: L.name, company: L.company || S.company || '', message: L.message, source: L.source,\n    score: S.score, reason: S.reason, owner: S.owner, country: S.country || '', role: S.role || '',\n    budget_usd: S.budgetUsd == null ? '' : S.budgetUsd, timeline: S.timeline || '', need: S.need || '',\n    status, duplicate: S.duplicate ? 'Updated existing lead' : '',\n    'Received': steps['Received'], 'Checked': steps['Checked'], 'Scored': steps['Scored'], 'Spam check': steps['Spam check'],\n    'Duplicate check': steps['Duplicate check'], 'Saved to CRM': steps['Saved to CRM'], 'Added to sheet': steps['Added to sheet'],\n    'Team alerted': steps['Team alerted'], 'Lead emailed': steps['Lead emailed'],\n    hubspot_id: S.hubspotId || '', updated_at: now,\n  };\n}\n\nconst p = $('Prepare texts').item.json;\nconst emailFailed = $json.emailFailed === true;\nconst steps = { ...p.steps };\nsteps['Added to sheet'] = 'done';\nif (p.core.spam || !p.core.alertNeeded) steps['Team alerted'] = 'skipped'; // spam is never alerted, even if an older row says it was needed\nif (p.core.spam) steps['Lead emailed'] = 'skipped';\nif (p.needAlert) steps['Team alerted'] = 'done';\nif (p.needEmail) steps['Lead emailed'] = emailFailed ? 'failed' : 'done';\nconst bad = Object.values(steps).some((v) => v === 'failed' || v === 'not run' || v === 'pending');\nconst status = p.core.spam ? 'Spam' : p.core.needsReview ? 'Needs review' : bad ? 'done with problems' : 'done';\nconst now = new Date().toISOString();\nconst reopen = emailFailed;\nreturn { json: { failedEmail: p.failedEmail, steps, replayedAt: now, markStatus: reopen ? 'open' : 'Replayed', markAt: reopen ? '' : now, row: leadsRow({ ...p.core }, steps, status, now) } };"
+      },
+      "id": "613fac6f-6a57-59d9-a59a-dd0ba5b3a14d",
+      "name": "Replay done",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Settings').first().json.sheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Failed leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ $('Replay done').item.json.failedEmail }}",
+            "steps_json": "={{ JSON.stringify($('Replay done').item.json.steps) }}"
+          },
+          "matchingColumns": [
+            "email"
+          ],
+          "schema": [
+            {
+              "id": "failed_at",
+              "displayName": "failed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "failed_step",
+              "displayName": "failed_step",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "error",
+              "displayName": "error",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "execution_id",
+              "displayName": "execution_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "replayed_at",
+              "displayName": "replayed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "lead_json",
+              "displayName": "lead_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "steps_json",
+              "displayName": "steps_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "19aaa13f-af93-5c05-ab73-32b58c5272b8",
+      "name": "Save progress",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        5460,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "google-sheets",
+          "name": "Google Sheets"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Settings').first().json.sheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "received_at": "={{ $('Replay done').item.json.row[\"received_at\"] }}",
+            "email": "={{ $('Replay done').item.json.row[\"email\"] }}",
+            "name": "={{ $('Replay done').item.json.row[\"name\"] }}",
+            "company": "={{ $('Replay done').item.json.row[\"company\"] }}",
+            "message": "={{ $('Replay done').item.json.row[\"message\"] }}",
+            "source": "={{ $('Replay done').item.json.row[\"source\"] }}",
+            "score": "={{ $('Replay done').item.json.row[\"score\"] }}",
+            "reason": "={{ $('Replay done').item.json.row[\"reason\"] }}",
+            "owner": "={{ $('Replay done').item.json.row[\"owner\"] }}",
+            "country": "={{ $('Replay done').item.json.row[\"country\"] }}",
+            "role": "={{ $('Replay done').item.json.row[\"role\"] }}",
+            "budget_usd": "={{ $('Replay done').item.json.row[\"budget_usd\"] }}",
+            "timeline": "={{ $('Replay done').item.json.row[\"timeline\"] }}",
+            "need": "={{ $('Replay done').item.json.row[\"need\"] }}",
+            "status": "={{ $('Replay done').item.json.row[\"status\"] }}",
+            "duplicate": "={{ $('Replay done').item.json.row[\"duplicate\"] }}",
+            "Received": "={{ $('Replay done').item.json.row[\"Received\"] }}",
+            "Checked": "={{ $('Replay done').item.json.row[\"Checked\"] }}",
+            "Scored": "={{ $('Replay done').item.json.row[\"Scored\"] }}",
+            "Spam check": "={{ $('Replay done').item.json.row[\"Spam check\"] }}",
+            "Duplicate check": "={{ $('Replay done').item.json.row[\"Duplicate check\"] }}",
+            "Saved to CRM": "={{ $('Replay done').item.json.row[\"Saved to CRM\"] }}",
+            "Added to sheet": "={{ $('Replay done').item.json.row[\"Added to sheet\"] }}",
+            "Team alerted": "={{ $('Replay done').item.json.row[\"Team alerted\"] }}",
+            "Lead emailed": "={{ $('Replay done').item.json.row[\"Lead emailed\"] }}",
+            "hubspot_id": "={{ $('Replay done').item.json.row[\"hubspot_id\"] }}",
+            "updated_at": "={{ $('Replay done').item.json.row[\"updated_at\"] }}"
+          },
+          "matchingColumns": [
+            "email"
+          ],
+          "schema": [
+            {
+              "id": "received_at",
+              "displayName": "received_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reason",
+              "displayName": "reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "owner",
+              "displayName": "owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "country",
+              "displayName": "country",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "role",
+              "displayName": "role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "budget_usd",
+              "displayName": "budget_usd",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "timeline",
+              "displayName": "timeline",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "need",
+              "displayName": "need",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "duplicate",
+              "displayName": "duplicate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Received",
+              "displayName": "Received",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Checked",
+              "displayName": "Checked",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Scored",
+              "displayName": "Scored",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Spam check",
+              "displayName": "Spam check",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Duplicate check",
+              "displayName": "Duplicate check",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Saved to CRM",
+              "displayName": "Saved to CRM",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Added to sheet",
+              "displayName": "Added to sheet",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Team alerted",
+              "displayName": "Team alerted",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Lead emailed",
+              "displayName": "Lead emailed",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "hubspot_id",
+              "displayName": "hubspot_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "contacted_at",
+              "displayName": "contacted_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "nudged_at",
+              "displayName": "nudged_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "9606c0a6-a18c-5aef-9f98-f2d3c2479a6a",
+      "name": "Update Leads row",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        5720,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "google-sheets",
+          "name": "Google Sheets"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Settings').first().json.sheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Failed leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ $('Replay done').item.json.failedEmail }}",
+            "status": "={{ $('Replay done').item.json.markStatus }}",
+            "replayed_at": "={{ $('Replay done').item.json.markAt }}",
+            "steps_json": "={{ JSON.stringify($('Replay done').item.json.steps) }}"
+          },
+          "matchingColumns": [
+            "email"
+          ],
+          "schema": [
+            {
+              "id": "failed_at",
+              "displayName": "failed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "failed_step",
+              "displayName": "failed_step",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "error",
+              "displayName": "error",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "execution_id",
+              "displayName": "execution_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "replayed_at",
+              "displayName": "replayed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "lead_json",
+              "displayName": "lead_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "steps_json",
+              "displayName": "steps_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "05db4e0f-f429-5828-b60b-3ee3b9aae960",
+      "name": "Mark replayed",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        5980,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "google-sheets",
+          "name": "Google Sheets"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    }
+  ],
+  "connections": {
+    "Manual start": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Read failed leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read failed leads": {
+      "main": [
+        [
+          {
+            "node": "Read Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Leads": {
+      "main": [
+        [
+          {
+            "node": "Open rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Open rows": {
+      "main": [
+        [
+          {
+            "node": "Loop over leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop over leads": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Readable?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Readable?": {
+      "main": [
+        [
+          {
+            "node": "Already saved?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark unreadable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark unreadable": {
+      "main": [
+        [
+          {
+            "node": "Loop over leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Already saved?": {
+      "main": [
+        [
+          {
+            "node": "Mark already saved",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Needs CRM?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark already saved": {
+      "main": [
+        [
+          {
+            "node": "Loop over leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs CRM?": {
+      "main": [
+        [
+          {
+            "node": "Find contact",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare texts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find contact": {
+      "main": [
+        [
+          {
+            "node": "Search failed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search failed?": {
+      "main": [
+        [
+          {
+            "node": "Replay failed again",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Contact found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contact found?": {
+      "main": [
+        [
+          {
+            "node": "Update contact",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update contact": {
+      "main": [
+        [
+          {
+            "node": "Replay saved to CRM",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Replay failed again",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create contact": {
+      "main": [
+        [
+          {
+            "node": "Replay saved to CRM",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Replay failed again",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Replay failed again": {
+      "main": [
+        [
+          {
+            "node": "Mark still open",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark still open": {
+      "main": [
+        [
+          {
+            "node": "Loop over leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Replay saved to CRM": {
+      "main": [
+        [
+          {
+            "node": "Prepare texts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare texts": {
+      "main": [
+        [
+          {
+            "node": "Alert needed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert needed?": {
+      "main": [
+        [
+          {
+            "node": "Alert team",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Email needed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert team": {
+      "main": [
+        [
+          {
+            "node": "Save alert done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save alert done": {
+      "main": [
+        [
+          {
+            "node": "Email needed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email needed?": {
+      "main": [
+        [
+          {
+            "node": "Email lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Replay done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email lead": {
+      "main": [
+        [
+          {
+            "node": "Replay done",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Email failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email failed": {
+      "main": [
+        [
+          {
+            "node": "Replay done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Replay done": {
+      "main": [
+        [
+          {
+            "node": "Save progress",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save progress": {
+      "main": [
+        [
+          {
+            "node": "Update Leads row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Leads row": {
+      "main": [
+        [
+          {
+            "node": "Mark replayed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark replayed": {
+      "main": [
+        [
+          {
+            "node": "Loop over leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

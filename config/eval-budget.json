@@ -1,0 +1,15 @@
+{
+  "_note": "Live eval budget (SPEC 6.6, hosting decided 2026-12-13): every demo on Hari's Cloudflare account draws on one pool of 10,000 Neurons a day. A live run may use only the leftovers after the other demos, never below the reserve (500, the same as sample 1's POOL_RESERVE_NEURONS default), and never more than daily_cap_neurons (a ceiling: --cap can lower it, not raise it). Until the shared accounting exists, live calls stay inside the twin's 1,500-Neuron ceiling (control room, 2026-12-13). Pass --others-used with the day's figure from the Cloudflare dashboard. The run pauses below the reserve and resumes the next UTC day.",
+  "pool_neurons": 10000,
+  "reserve_neurons": 500,
+  "daily_cap_neurons": 1500,
+  "build_allowance": {
+    "neurons_per_utc_day": 9000,
+    "active": true,
+    "set": "2026-12-13 by the control room (Claude's judgment, to be told to Hari)",
+    "why": "sample 1 (doc-qa) makes no live Workers AI calls until its first deploy, so build-time runs may use more than the demo ceiling",
+    "ends": "the day sample 1 starts live calls: the control room tells, then set active to false (the ceiling above applies again)",
+    "separate_from": "the live demo's own ceiling (1,500) and the 500 pool reserve, which do not change",
+    "raised": "2026-12-14 by the control room from 4,000 to 9,000 (Hari's requirement C8: a daily quota never gates build pace); includes the 2,916 already spent that UTC day; the 500 pool reserve stays free because no demo is live and Agam and sample 1 make no Workers AI calls"
+  }
+}

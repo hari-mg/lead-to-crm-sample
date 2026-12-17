@@ -1,0 +1,6 @@
+{
+ "finished_utc": "2026-12-16T03:56:11Z",
+ "code_commit": "a2aa2ee",
+ "note": "Calls made before 2026-12-15 were scored before the long-reason repair and the guard existed: 3 answers (S027 twice, E005) count as invalid for a reason over 200 characters, 1 (S035) is an empty answer, and no answer was guarded. The stored rows keep no raw text, so they were not re-scored. The demo model gates nothing.",
+ "rule": "finished_utc is the results file's modified time; code_commit is the first commit touching eval/, config/ or scripts/ after it, because a run is made on the working tree and committed afterwards"
+}

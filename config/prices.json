@@ -1,0 +1,39 @@
+{
+  "_note": "USD per million tokens (input, output), read from each model page on 2026-12-12 (research/2026-12-12-models.md). Neurons: Workers AI bills US$0.011 per 1,000 Neurons (pricing page, read 2026-12-12). Prices sit outside the model interface (SPEC 6.4).",
+  "usd_per_1000_neurons": 0.011,
+  "price_source": "https://developers.cloudflare.com/workers-ai/platform/pricing/",
+  "models": {
+    "workers-ai:@cf/ibm-granite/granite-4.0-h-micro": {
+      "in": 0.017,
+      "out": 0.112,
+      "read": "2026-12-12",
+      "url": "https://developers.cloudflare.com/workers-ai/models/granite-4.0-h-micro/"
+    },
+    "workers-ai:@cf/zai-org/glm-4.7-flash": {
+      "in": 0.0605,
+      "out": 0.4,
+      "read": "2026-12-12",
+      "url": "https://developers.cloudflare.com/workers-ai/models/glm-4.7-flash/"
+    },
+    "workers-ai:@cf/google/gemma-4-26b-a4b-it": {
+      "in": 0.1,
+      "out": 0.3,
+      "read": "2026-12-12",
+      "url": "https://developers.cloudflare.com/workers-ai/models/gemma-4-26b-a4b-it/"
+    },
+    "workers-ai:@cf/openai/gpt-oss-20b": {
+      "in": 0.2,
+      "out": 0.3,
+      "read": "2026-12-12",
+      "url": "https://developers.cloudflare.com/workers-ai/models/gpt-oss-20b/"
+    },
+    "ollama:gpt-oss:20b": {
+      "in": 0,
+      "out": 0,
+      "read": "2026-12-13",
+      "url": "https://ollama.com/library/gpt-oss",
+      "_note": "local model on the build Mac: no Neurons, no cost; used only for development runs, which the results say"
+    }
+  },
+  "_model_ids_checked": "The four @cf/ ids were checked against each model page on 2026-12-13 (each page shows the id as written; none deprecated; each lists a response_format input). Whether a model follows a JSON schema in practice is for the screening run."
+}

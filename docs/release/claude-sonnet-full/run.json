@@ -1,0 +1,6 @@
+{
+ "finished_utc": "2026-12-15T14:01:55Z",
+ "code_commit": "923f083",
+ "note": null,
+ "rule": "finished_utc is the results file's modified time; code_commit is the first commit touching eval/, config/ or scripts/ after it, because a run is made on the working tree and committed afterwards"
+}

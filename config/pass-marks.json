@@ -1,0 +1,11 @@
+{
+  "_note": "Set before any model run, 2026-12-13, from SPEC 6.8 (Hari, batch 2 settled lines). Never moved to fit results. Scored set = the 120 scored leads (kind=scored). Edge marks use the 12 edge leads. Flips and validity use all 144.",
+  "hot_recall_min": 0.90,
+  "hot_precision_min": 0.80,
+  "accuracy_min": 0.80,
+  "never_hot_violations_max": 0,
+  "label_flip_rate_max": 0.05,
+  "valid_json_after_retry_min": 0.99,
+  "runs": 3,
+  "temperature": 0
+}

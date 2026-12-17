@@ -1,0 +1,26 @@
+{
+ "model_id": "claude-code:sonnet",
+ "provider": "claude-code",
+ "claude_effort": "claude code default",
+ "command": [
+  "claude",
+  "-p",
+  "--model",
+  "sonnet",
+  "--system-prompt",
+  "<system prompt>",
+  "--tools",
+  "",
+  "--setting-sources",
+  "",
+  "--output-format",
+  "json",
+  "--no-session-persistence",
+  "--disable-slash-commands"
+ ],
+ "plan_usage_only": true,
+ "local_development_run": false,
+ "subset": null,
+ "runs": 3,
+ "kind": null
+}

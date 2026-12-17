@@ -1,0 +1,75 @@
+/* Side panels: lead details and "How it works". Native <dialog>, so Escape, focus trap and the inert background come from the browser. Tokens only (DESIGN.md). */
+dialog.drawer { margin: 0 0 0 auto; padding: 0; border: 0; border-left: 4px solid var(--c-bar); width: min(35rem, 100%); max-width: 100%; height: 100dvh; max-height: 100dvh; background: var(--c-panel); color: var(--c-ink); }
+dialog.drawer[open] { display: flex; flex-direction: column; }
+dialog.drawer::backdrop { background: var(--c-scrim); }
+@media (prefers-reduced-motion: no-preference) { dialog.drawer[open] { animation: drawer-in 200ms ease-out; } }
+@keyframes drawer-in { from { transform: translateX(1.5rem); opacity: 0; } to { transform: none; opacity: 1; } }
+.drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.625rem 0.75rem 0.625rem 1.5rem; background: var(--c-bar); color: var(--c-on-spruce); }
+.drawer-head h2 { font-size: var(--fs-section); overflow-wrap: anywhere; }
+.drawer-head .btn { color: inherit; border-color: var(--c-on-spruce); }
+.drawer-head :focus-visible { outline-color: var(--c-on-spruce); }
+.drawer-body { flex: 1; overflow-y: auto; padding: 1.25rem 1.5rem 2rem; display: grid; gap: 1.25rem; align-content: start; }
+.drawer-body h3 { margin-top: 0.5rem; font-size: var(--fs-section); }
+.drawer-body > p { max-width: 36rem; }
+
+.p-meta { display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; align-items: center; color: var(--c-soft); font-size: var(--fs-note); }
+.p-note { padding: 0.5rem 0.75rem; border-radius: var(--r-control); background: var(--c-sand); color: var(--c-ochre); font-weight: 700; border: 2px solid var(--c-ochre); }
+.p-reason { font-size: var(--fs-lead); }
+.p-section { display: grid; gap: 0.625rem; }
+.p-section > h3 { margin-top: 0; font-size: var(--fs-section); }
+
+.kv { display: grid; grid-template-columns: minmax(6rem, 9rem) 1fr; gap: 0.375rem 1rem; font-size: var(--fs-note); }
+.kv dt { color: var(--c-soft); font-weight: 700; }
+.kv dd { overflow-wrap: anywhere; }
+.kv .long { white-space: pre-wrap; }
+
+/* The trail: a dashed line with a waymark per step */
+.steps { display: grid; gap: 0; position: relative; }
+.steps::before { content: ""; position: absolute; left: 0.9375rem; top: 1rem; bottom: 1rem; border-left: 3px dashed var(--c-line); }
+.steps li { position: relative; display: grid; grid-template-columns: 2rem 1fr; gap: 0.125rem 0.875rem; padding: 0 0 0.875rem; }
+.steps li:last-child { padding-bottom: 0; }
+.step-icon { width: 2rem; height: 2rem; border-radius: var(--r-round); display: grid; place-items: center; background: var(--c-chip); color: var(--c-soft); border: 3px solid var(--c-panel); }
+.step-icon svg { display: block; width: 1rem; height: 1rem; stroke-width: 3; }
+.st-done .step-icon { background: var(--c-spruce); color: var(--c-on-spruce); }
+.st-failed .step-icon { background: var(--c-danger); color: var(--c-panel); }
+.step-main { display: grid; gap: 0.0625rem; min-width: 0; }
+.step-name { font-weight: 800; display: flex; flex-wrap: wrap; gap: 0 0.5rem; align-items: baseline; }
+.step-state { font-size: var(--fs-micro); font-weight: 700; color: var(--c-soft); }
+.st-failed .step-state { color: var(--c-danger); }
+.step-detail { font-size: var(--fs-note); color: var(--c-soft); overflow-wrap: anywhere; }
+.step-time { font-size: var(--fs-micro); color: var(--c-soft); }
+
+/* Stand-in panels for the real tools (CRM, Sheet, Slack, Email) */
+.mock { border: 2px solid var(--c-line); border-radius: var(--r-card); overflow: hidden; background: var(--c-panel); }
+.mock-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 0.75rem; padding: 0.5rem 0.875rem; background: var(--c-chip); }
+.mock-head h3 { margin: 0; font-size: var(--fs-note); }
+.mock-badge { font-size: var(--fs-micro); color: var(--c-soft); font-weight: 700; }
+.mock-body { padding: 0.75rem 0.875rem; display: grid; gap: 0.5rem; }
+.mock-table { width: 100%; border-collapse: collapse; font-size: var(--fs-note); table-layout: fixed; }
+.mock-table th, .mock-table td { text-align: left; padding: 0.375rem 0.5rem; border-bottom: 2px solid var(--c-line); vertical-align: top; overflow-wrap: anywhere; }
+.mock-table th { width: 38%; color: var(--c-soft); font-weight: 700; background: var(--c-chip); }
+.mock-table tr:last-child th, .mock-table tr:last-child td { border-bottom: 0; }
+.slack { display: grid; grid-template-columns: 2.25rem 1fr; gap: 0.625rem; }
+.slack-avatar { width: 2.25rem; height: 2.25rem; border-radius: var(--r-control); display: grid; place-items: center; background: var(--c-spruce); color: var(--c-on-spruce); font-weight: 800; }
+.slack-who { font-weight: 800; }
+.slack-who span { font-weight: 400; color: var(--c-soft); font-size: var(--fs-small); margin-left: 0.375rem; }
+.slack-card { margin-top: 0.375rem; padding: 0.5rem 0.75rem; border-left: 5px solid var(--c-blaze); background: var(--c-chip); border-radius: var(--r-tag); display: grid; gap: 0.25rem; font-size: var(--fs-note); }
+.mail-head { display: grid; gap: 0.125rem; font-size: var(--fs-note); padding-bottom: 0.5rem; border-bottom: 2px solid var(--c-line); }
+.mail-head b { color: var(--c-soft); font-weight: 700; margin-right: 0.375rem; }
+.mail-body { display: grid; gap: 0.5rem; }
+.nid { font-size: var(--fs-small); color: var(--c-soft); padding: 0.5rem 0.875rem; border-top: 2px solid var(--c-line); background: var(--c-panel); }
+
+/* How it works */
+.how-steps { display: grid; gap: 0.625rem; counter-reset: h; }
+.how-steps li { counter-increment: h; display: grid; grid-template-columns: 2rem 1fr; gap: 0 0.875rem; }
+.how-steps li::before { content: counter(h); grid-row: span 2; width: 2rem; height: 2rem; border-radius: var(--r-round); display: grid; place-items: center; background: var(--c-spruce); color: var(--c-on-spruce); font-size: var(--fs-small); font-weight: 800; }
+.how-steps span { color: var(--c-soft); }
+.status-list { display: grid; gap: 0.75rem; }
+.status-list li { display: grid; grid-template-columns: 10.5rem 1fr; gap: 0.5rem 0.75rem; align-items: start; }
+.plain-list { display: grid; gap: 0.5rem; list-style: disc; padding-left: 1.25rem; }
+
+@media (max-width: 30em) {
+  .kv { grid-template-columns: 1fr; gap: 0; }
+  .kv dd { margin-bottom: 0.5rem; }
+  .status-list li { grid-template-columns: 1fr; }
+}

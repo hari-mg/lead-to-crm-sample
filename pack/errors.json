@@ -1,0 +1,132 @@
+{
+  "name": "Errors",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "Sample project, made-up data (Tallpine Studio, fictional). Last-resort alert. Lead intake names this workflow as its error workflow; it runs when a Lead intake run ends in error. The lead itself is already in the Failed leads tab.",
+        "height": 160,
+        "width": 620,
+        "color": 7
+      },
+      "id": "574e1e80-1c86-5562-b3ee-db91cb866b99",
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -260
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "14fcc935-725c-5c89-ad47-a1468dfd45e4",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "18cb33b2-3ec5-5639-aa67-04c3be8f36d2",
+              "name": "slackAlertsChannel",
+              "value": "lead-alerts",
+              "type": "string"
+            },
+            {
+              "id": "433fe610-03c9-5f40-8cb7-f19e3a738c66",
+              "name": "n8nBaseUrl",
+              "value": "http://localhost:5678",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "9b2e4098-90f4-5fb0-98b1-59baf644a8a9",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        0
+      ],
+      "notes": "Every instance value lives in this node. Credentials stay in n8n, named in each node.",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "authentication": "accessToken",
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $json.slackAlertsChannel }}",
+          "mode": "id"
+        },
+        "messageType": "text",
+        "text": "={{ ':rotating_light: *An n8n run failed.* ' + String($json.workflow.name).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '\\nLast node: ' + String(($json.execution.lastNodeExecuted || 'unknown')).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '\\nError: ' + String((($json.execution.error && $json.execution.error.message) || 'unknown')).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '\\nRun: ' + ($json.execution.url || (String($json.n8nBaseUrl).replace(/\\/$/, '') + '/workflow/' + $json.workflow.id + '/executions/' + $json.execution.id)) + '\\nIf a lead was involved, it is in the Failed leads tab.\\n_Sample project, made-up data._' }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "id": "3e0d73e7-c415-5fc0-896e-1c4687d5191a",
+      "name": "Last-resort alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        520,
+        0
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "slack-bot",
+          "name": "Slack bot"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Last-resort alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

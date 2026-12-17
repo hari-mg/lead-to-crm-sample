@@ -1,0 +1,23 @@
+{
+  "name": "tallpine-lead-twin",
+  "private": true,
+  "license": "UNLICENSED",
+  "version": "0.0.0",
+  "description": "Live twin of the lead-to-CRM n8n pack. Sample project, made-up data.",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "test:report": "vitest run --reporter=json --outputFile=../reports/twin-tests.json",
+    "typecheck": "tsc --noEmit",
+    "dev": "wrangler dev --infer-origin-from-routes false"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.11.3",
+    "@cloudflare/workers-types": "^5.20261210.1",
+    "axe-core": "^4.14.1",
+    "playwright-core": "^1.66.0",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.12",
+    "wrangler": "^4.173.1"
+  }
+}
